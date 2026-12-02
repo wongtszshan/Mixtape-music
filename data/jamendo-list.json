@@ -1,5 +1,5 @@
 {
-  "v": "2026-12-02d",
+  "v": "2026-12-02e",
   "note": "Jamendo 曲目清单（大陆备用路线）。每首：[编号, 歌名, 作者, 授权, 秒数]",
   "genres": {
     "lofi": [
@@ -2403,7 +2403,21 @@
       [1066175, "REGGAE MUSIC MY MISSION - RAS ROMAIN", "RAS ROMAIN", "by-nc-sa 3.0", 202],
       [1108394, "Let reggae music free (Free Music Mixtape)", "DON VALDES", "by-sa 3.0", 101],
       [78176, "Track 2 Ask of people live n u-zona-reggae)", "RAÏBEL", "by 3.0", 117],
-      [1145253, "All my Love - Reggae Mix", "Hasenchat", "by-nc-sa 3.0", 402]
+      [1145253, "All my Love - Reggae Mix", "Hasenchat", "by-nc-sa 3.0", 402],
+      [693309, "Baby Regresa- Cmelody Ft. The Choco", "Ctoonzmusic", "by-nc-nd 3.0", 166],
+      [693365, "Tu mirada - El Menol", "Ctoonzmusic", "by-nc-nd 3.0", 160],
+      [1046936, "HAY ALGO DE TI", "Mc Richard", "by-nc-nd 3.0", 198],
+      [1164277, "Me Duele Saber", "Ctoonzmusic", "by-sa 3.0", 167],
+      [1239738, "Danny 46 - Cualto Por Pila (Prod.By Francis Beats)", "Vaina Dura", "by-sa 3.0", 156],
+      [1247867, "Tu Cuerpo", "Nixel y Many", "by 3.0", 196],
+      [1333293, "Mi Corazoncito - Soriano & Accento (Prod. por Kali D En La Biitrola)", "Soriano & Accento", "by-sa 3.0", 156],
+      [1342378, "Como Se Pone", "Mc Richard", "by-nc-nd 3.0", 210],
+      [1342379, "Temo Enamorarme", "Mc Richard", "by-nc-nd 3.0", 227],
+      [1366266, "Que Critiquen - J Rozey", "J Rozey", "by-nc-nd 3.0", 183],
+      [1371424, "La Llave - Bony", "Various Artists", "by-sa 3.0", 163],
+      [1436518, "VERTE BAILAR", "CHARLIE TNK", "by-nc-sa 3.0", 166],
+      [1451916, "Kuda - Boca Loca feat. Ramilson Maia & Marcelo Mira", "Kuda - Ramilson Maia - Marcelo Mira", "by-nc-nd 3.0", 185],
+      [1490886, "Lùcete", "Edward Jay", "by-nc-nd 3.0", 182]
     ]
   }
 }
