@@ -284,18 +284,18 @@ body.standalone .only-app{display:grid}
 .sp-sub{font-size:13px;color:#8F8A80;letter-spacing:.2em;margin-right:-.2em}
 .sp-bar{display:grid;grid-template-columns:repeat(10,10px);gap:4px;margin-top:6px}
 .sp-bar i{height:6px;background:#25272C}
-.sp-bar i{animation:fillb .1s steps(1) forwards}
-.sp-bar i:nth-child(1){--c:#ff4fa3;animation-delay:0.15s}
-.sp-bar i:nth-child(2){--c:#f259b8;animation-delay:0.24s}
-.sp-bar i:nth-child(3){--c:#e064cc;animation-delay:0.33s}
-.sp-bar i:nth-child(4){--c:#c96fe0;animation-delay:0.42s}
-.sp-bar i:nth-child(5){--c:#b077f5;animation-delay:0.51s}
-.sp-bar i:nth-child(6){--c:#a77bff;animation-delay:0.60s}
-.sp-bar i:nth-child(7){--c:#8f8bff;animation-delay:0.69s}
-.sp-bar i:nth-child(8){--c:#769fff;animation-delay:0.78s}
-.sp-bar i:nth-child(9){--c:#5ab8ff;animation-delay:0.87s}
-.sp-bar i:nth-child(10){--c:#3fd6ff;animation-delay:0.96s}
-@keyframes fillb{to{background:var(--c);box-shadow:0 0 8px var(--c)}}
+.sp-bar i:nth-child(1){--c:#ff4fa3}
+.sp-bar i:nth-child(2){--c:#f259b8}
+.sp-bar i:nth-child(3){--c:#e064cc}
+.sp-bar i:nth-child(4){--c:#c96fe0}
+.sp-bar i:nth-child(5){--c:#b077f5}
+.sp-bar i:nth-child(6){--c:#a77bff}
+.sp-bar i:nth-child(7){--c:#8f8bff}
+.sp-bar i:nth-child(8){--c:#769fff}
+.sp-bar i:nth-child(9){--c:#5ab8ff}
+.sp-bar i:nth-child(10){--c:#3fd6ff}
+/* 由脚本逐格加上 .on 点亮：不靠极短动画，手机启动时卡顿也不会漏格 */
+.sp-bar i.on{background:var(--c);box-shadow:0 0 8px var(--c)}
 .update{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:14px;
   background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:8px 8px 8px 16px;font-size:.66rem;
   box-shadow:0 12px 30px -10px rgba(0,0,0,.6),0 0 0 1px rgba(167,123,255,.25)}
@@ -1056,6 +1056,16 @@ document.body.classList.toggle('standalone', standalone);
   let firstThisSession = false;
   try{ firstThisSession = !sessionStorage.getItem('mt-splashed'); sessionStorage.setItem('mt-splashed','1'); }catch{}
   if(!standalone && !firstThisSession){ el.classList.add('off'); return; }
+  // 进度灯：每 90ms 点亮一格；如果手机一时卡住，恢复后会按顺序补亮，不会跳格
+  const cells = el.querySelectorAll('.sp-bar i');
+  const start = performance.now() + 150;
+  let lit = 0;
+  const tick = ()=>{
+    const want = Math.min(cells.length, Math.max(0, Math.floor((performance.now() - start) / 90) + 1));
+    while(lit < want) cells[lit++].classList.add('on');
+    if(lit < cells.length) setTimeout(tick, 30);
+  };
+  setTimeout(tick, 150);
   const done = ()=>{ el.classList.add('hide'); setTimeout(()=>el.classList.add('off'), 500); };
   setTimeout(done, standalone ? 1500 : 1100);
   el.addEventListener('click', done);
