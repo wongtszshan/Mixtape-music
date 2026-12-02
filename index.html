@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F3EEE5">
+<meta name="theme-color" content="#111214">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="description" content="按风格随机播放的复古像素 Mixtape 播放器，音乐来自 Openverse 的开放授权曲库。">
-<title>MIXTAPE · 随机风格播放器</title>
+<title>MIXTAPE · 今天不点歌</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='1' y='3' width='14' height='10' fill='%23E8483B'/%3E%3Crect x='3' y='5' width='10' height='4' fill='%23F7F2EA'/%3E%3Crect x='4' y='6' width='2' height='2' fill='%23222'/%3E%3Crect x='10' y='6' width='2' height='2' fill='%23222'/%3E%3Crect x='5' y='10' width='6' height='2' fill='%23222'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -16,14 +16,19 @@
   --lcd:#D3E1EC; --lcdInk:#1E2A4A; --lcdDim:rgba(30,42,74,.22); --bezel:#1A1D24;
   --red:#E8483B; --yellow:#F2C230; --blue:#3B7DD8; --green:#3BA55C; --orange:#F08A2E; --purple:#8A5CD1; --cyan:#3EC1D3;
   --accent:#E8483B; --shadow:rgba(80,55,25,.28);
+  --devInk:#3a352e; --devLabel:#857d70; --dot:#8a8378; --hl:rgba(255,255,255,.85); --lcdGlow:0 0 0 transparent;
+  --neon1:#ff4fa3; --neon2:#a77bff; --neon3:#3fd6ff; --neonOp:.55;
   --fs:clamp(18px, 14px + .85vw, 26px);
   --mono:ui-monospace,"SF Mono","Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;
   --sans:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
 }
 [data-theme="dark"]{
-  --bg:#17181B; --bg2:#1C1D21; --ink:#EFEAE2; --ink2:#A39C91; --line:#2E3036;
-  --card:#202226; --body1:#E9E3D8; --body2:#CFC7B9; --bodyEdge:#A9A091;
-  --shadow:rgba(0,0,0,.55);
+  --bg:#101113; --bg2:#15161A; --ink:#E9E5DD; --ink2:#8F8A80; --line:#25272C;
+  --card:#17181C; --body1:#35332F; --body2:#22211F; --bodyEdge:#0a0a0a;
+  --devInk:#d4cdc0; --devLabel:#8a8377; --dot:#4b4843; --hl:rgba(255,255,255,.10);
+  --lcd:#B5C7D0; --lcdDim:rgba(30,42,74,.20); --bezel:#0b0c0e; --lcdGlow:0 0 28px rgba(150,190,215,.16);
+  --red:#D2503F; --yellow:#D8AE3C; --blue:#4677C0; --green:#4A9562; --orange:#D3803A;
+  --shadow:rgba(0,0,0,.65); --neonOp:.9;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{font-size:var(--fs);-webkit-text-size-adjust:100%}
@@ -36,8 +41,16 @@ a{color:inherit}
 
 /* ---------- top bar ---------- */
 .topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid transparent;position:sticky;
   padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.topbar::before,.topbar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent 0%,var(--neon1) 18%,var(--neon2) 50%,var(--neon3) 82%,transparent 100%);
+  background-size:200% 100%;animation:neonflow 9s linear infinite;opacity:var(--neonOp)}
+.topbar::after{height:8px;bottom:-4px;filter:blur(7px);opacity:calc(var(--neonOp)*.75)}
+@keyframes neonflow{from{background-position:0 0}to{background-position:-200% 0}}
+.neon-word{transition:text-shadow .3s}
+[data-theme="dark"] .neon-word{color:#ffe9f4;text-shadow:0 0 6px rgba(255,79,163,.55),0 0 16px rgba(167,123,255,.35);animation:flick 7s infinite}
+@keyframes flick{0%,93%,100%{opacity:1}94%{opacity:.55}95%{opacity:1}96.5%{opacity:.7}97%{opacity:1}}
 .topbar-in{max-width:1180px;margin:0 auto;height:58px;display:flex;align-items:center;gap:12px}
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-weight:800;letter-spacing:.18em;font-size:.82rem}
 .logo svg{width:34px;height:34px}
@@ -59,16 +72,16 @@ a{color:inherit}
 /* ---------- device ---------- */
 .device{position:relative;max-width:440px;margin:0 auto;border-radius:34px;padding:18px 20px 16px;
   background:linear-gradient(160deg,var(--body1),var(--body2));
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 -5px 0 rgba(0,0,0,.07),0 1px 0 var(--bodyEdge),0 28px 50px -22px var(--shadow);
-  color:#3a352e}
+  box-shadow:inset 0 2px 0 var(--hl),inset 0 -5px 0 rgba(0,0,0,.12),0 1px 0 var(--bodyEdge),0 28px 50px -22px var(--shadow);
+  color:var(--devInk)}
 .knob{position:absolute;right:-9px;top:118px;width:16px;height:64px;border-radius:6px;
   background:repeating-linear-gradient(0deg,#c9c4bc 0 2px,#8f8a82 2px 4px);box-shadow:2px 3px 6px rgba(0,0,0,.25)}
-.dev-top{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:.5rem;letter-spacing:.14em;color:#857d70;margin:0 4px 10px}
+.dev-top{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:.5rem;letter-spacing:.14em;color:var(--devLabel);margin:0 4px 10px}
 .dev-top .slots{display:flex;gap:8px;align-items:center}
 .dev-top i{display:block;width:22px;height:8px;border-radius:4px;background:#2b2a28;box-shadow:inset 0 1px 2px #000}
 .dev-top i.round{width:10px;height:10px;border-radius:50%}
 
-.lcd{background:var(--bezel);border-radius:16px;padding:10px;box-shadow:inset 0 2px 6px #000,0 1px 0 rgba(255,255,255,.7)}
+.lcd{background:var(--bezel);border-radius:16px;padding:10px;box-shadow:inset 0 2px 6px #000,0 1px 0 var(--hl),var(--lcdGlow)}
 .screen{position:relative;border-radius:8px;background-color:var(--lcd);color:var(--lcdInk);
   background-image:radial-gradient(var(--lcdDim) .6px,transparent .9px);background-size:3px 3px;
   padding:10px 12px 9px;font-family:var(--mono);overflow:hidden;min-height:146px;
@@ -100,7 +113,7 @@ a{color:inherit}
 @keyframes blink{50%{opacity:0}}
 
 .grille{height:30px;margin:14px 8px 12px;border-radius:6px;
-  background-image:radial-gradient(circle,#8a8378 1.5px,transparent 1.9px);background-size:9px 9px;background-position:center}
+  background-image:radial-gradient(circle,var(--dot) 1.5px,transparent 1.9px);background-size:9px 9px;background-position:center}
 
 .pad{display:grid;grid-template-columns:1fr 1.25fr 1fr 1fr;gap:10px;align-items:end;padding:0 2px}
 .key{display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -110,9 +123,9 @@ a{color:inherit}
 .key.big button{max-width:92px}
 .key button:active,.key button.pressed{transform:translateY(4px);box-shadow:inset 0 3px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.18),0 1px 0 var(--d)}
 .key button svg{width:42%;height:42%}
-.key label{font-family:var(--mono);font-size:.46rem;letter-spacing:.14em;color:#857d70;font-weight:700}
+.key label{font-family:var(--mono);font-size:.46rem;letter-spacing:.14em;color:var(--devLabel);font-weight:700}
 .k-prev{--c:var(--green);--d:#2a7a43}.k-play{--c:var(--red);--d:#a9322a}.k-next{--c:var(--orange);--d:#b8641c}.k-mix{--c:var(--blue);--d:#2a5ca3}
-.dev-foot{text-align:center;font-family:var(--mono);font-size:.44rem;letter-spacing:.24em;color:#9a9285;margin-top:14px}
+.dev-foot{text-align:center;font-family:var(--mono);font-size:.44rem;letter-spacing:.24em;color:var(--devLabel);opacity:.8;margin-top:14px}
 
 /* ---------- controls ---------- */
 .controls{max-width:440px;margin:22px auto 0;display:grid;gap:12px}
@@ -154,8 +167,16 @@ a{color:inherit}
 .bracket.l{left:6%}.bracket.r{right:6%}
 .rec[aria-pressed="true"] .disc{transform:translateY(-6%)}
 .rec[aria-pressed="true"] .sleeve{outline:3px solid var(--ink);outline-offset:3px}
+[data-theme="dark"] .rec[aria-pressed="true"] .sleeve{outline-color:var(--neon1);box-shadow:0 0 18px rgba(255,79,163,.35)}
 body.is-playing .rec[aria-pressed="true"] .disc{animation:spin 3.2s linear infinite}
 @keyframes spin{from{transform:translateY(-6%) rotate(0)}to{transform:translateY(-6%) rotate(360deg)}}
+.custom{margin:0 0 22px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:.66rem;color:var(--ink2)}
+.custom-row{display:flex;gap:8px;margin-top:8px}
+.custom input{flex:1;min-width:0;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:.74rem;padding:0 14px}
+.custom input:focus{outline:2px solid var(--neon2);outline-offset:1px}
+.custom .go{min-height:46px;padding:0 18px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;font-size:.7rem}
+.sugg{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sugg button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);font-family:var(--mono);font-size:.56rem;color:var(--ink)}
 .rec .cap{margin-top:6px;font-size:.72rem;font-weight:700;line-height:1.25}
 .rec .cap small{display:block;font-family:var(--mono);font-size:.48rem;letter-spacing:.14em;color:var(--ink2);font-weight:600}
 
@@ -170,6 +191,7 @@ body.is-playing .rec[aria-pressed="true"] .disc{animation:spin 3.2s linear infin
 .tracks .m{font-size:.56rem;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tracks .tag{display:inline-block;font-family:var(--mono);font-size:.46rem;letter-spacing:.06em;padding:0 5px;border-radius:4px;border:1px solid var(--line);margin-right:6px;vertical-align:1px}
 .tracks li.now{background:color-mix(in srgb,var(--yellow) 22%,transparent);border-radius:10px}
+[data-theme="dark"] .tracks li.now{background:color-mix(in srgb,var(--neon2) 14%,transparent)}
 .tracks li.now .no{color:var(--red);font-weight:800}
 .src{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);text-decoration:none;font-size:.8rem}
 .empty{font-size:.66rem;color:var(--ink2);padding:10px 4px}
@@ -197,7 +219,7 @@ body.is-playing .rec[aria-pressed="true"] .disc{animation:spin 3.2s linear infin
         <rect x="3" y="6" width="10" height="3" fill="#F7F2EA"/><rect x="4" y="7" width="2" height="1" fill="#24211D"/><rect x="10" y="7" width="2" height="1" fill="#24211D"/>
         <rect x="5" y="10" width="6" height="2" fill="#24211D"/><rect x="6" y="11" width="1" height="1" fill="#F7F2EA"/><rect x="9" y="11" width="1" height="1" fill="#F7F2EA"/>
       </svg>
-      <div>MIXTAPE<small>随机风格播放器</small></div>
+      <div><span class="neon-word">MIXTAPE</span><small>今天不点歌</small></div>
     </div>
     <div class="spacer"></div>
     <button class="icon-btn" id="themeBtn" aria-label="切换深色/浅色">
@@ -264,6 +286,14 @@ body.is-playing .rec[aria-pressed="true"] .disc{animation:spin 3.2s linear infin
 
   <section aria-label="风格与曲目">
     <h2 class="sec-title">选一张唱片 <span>PICK A GENRE</span></h2>
+    <form class="custom" id="customBox" hidden>
+      <label for="customQ">想听什么？输入一个英文词，越具体越好</label>
+      <div class="custom-row">
+        <input id="customQ" type="search" enterkeyhint="go" autocomplete="off" placeholder="rain / coffee shop / cello…">
+        <button type="submit" class="go">播放</button>
+      </div>
+      <div class="sugg" id="sugg"></div>
+    </form>
     <div class="wall" id="wall"></div>
 
     <div class="panel">
@@ -275,6 +305,7 @@ body.is-playing .rec[aria-pressed="true"] .disc{animation:spin 3.2s linear infin
       <summary>音乐从哪里来？</summary>
       <p>所有歌曲都来自 <a href="https://openverse.org/" target="_blank" rel="noopener">Openverse ↗</a>：一个收录开放授权（Creative Commons 等）作品的搜索引擎，不用注册就能调用。歌曲本身大多来自 Jamendo、ccMixter、Wikimedia Commons 等平台。</p>
       <p>每首歌都标了作者和授权，点 ↗ 能看到原始页面。免费接口每天有次数限制，播放器会把搜到的歌缓存一天，尽量少请求。</p>
+      <p>为了少重复：每个风格配了好几个搜索词，每次随机挑一个词、随机翻一页；听过的歌会记在这台设备上（最多 4000 首），下次打开也会先跳过，一个风格真的听完一轮才会重播。</p>
       <p>“片段”模式会跳过前奏，从歌曲约四分之一处开始播。“淡入淡出”会让前后两首重叠约 6 秒，前一首渐弱、后一首渐强；iPhone / iPad 的网页不允许调音量，所以在那上面会变成直接切换。</p>
     </details>
   </section>
@@ -293,21 +324,30 @@ const FADE = 3;
 
 // 每张唱片：封套颜色 + 唱片颜色 + 标签颜色 + 像素封面图案
 const GENRES = [
-  {id:'random', zh:'随机', en:'SHUFFLE', q:null, sl:'#F7F2EA', dc:null, lb:'#E8483B', art:'dice'},
-  {id:'lofi', zh:'低保真', en:'LO-FI', q:'lofi', sl:'#F3B6C8', dc:'#B9A6E0', lb:'#FFE3A3', art:'moon'},
-  {id:'jazz', zh:'爵士', en:'JAZZ', q:'jazz', sl:'#2E3A59', dc:'#1b1b1b', lb:'#F2C230', art:'sax'},
-  {id:'electronic', zh:'电子', en:'ELECTRO', q:'electronic', sl:'#3EC1D3', dc:'#1d2b4f', lb:'#F08A2E', art:'wave'},
-  {id:'ambient', zh:'氛围', en:'AMBIENT', q:'ambient', sl:'#C9D8C5', dc:'#9ED0C8', lb:'#F7F2EA', art:'hills'},
-  {id:'piano', zh:'钢琴', en:'PIANO', q:'piano', sl:'#F2EEE6', dc:'#222', lb:'#E8483B', art:'keys'},
-  {id:'classical', zh:'古典', en:'CLASSIC', q:'classical', sl:'#8C5A3C', dc:'#5b2a1f', lb:'#EBDDBF', art:'column'},
-  {id:'rock', zh:'摇滚', en:'ROCK', q:'rock', sl:'#E8483B', dc:'#C9302C', lb:'#2a5ca3', art:'bolt'},
-  {id:'hiphop', zh:'嘻哈', en:'HIP-HOP', q:'hip hop', sl:'#F2C230', dc:'#3B7DD8', lb:'#F2EEE6', art:'boombox'},
-  {id:'folk', zh:'民谣', en:'FOLK', q:'acoustic folk', sl:'#9DB36B', dc:'#6E4B2E', lb:'#F2C230', art:'tree'},
-  {id:'world', zh:'世界', en:'WORLD', q:'world music', sl:'#F08A2E', dc:'#3BA55C', lb:'#F7F2EA', art:'sun'},
-  {id:'chill', zh:'轻松', en:'CHILL', q:'chill', sl:'#A9CBEF', dc:'#3EC1D3', lb:'#F3B6C8', art:'cloud'},
+  {id:'random', zh:'随机', en:'SHUFFLE', sl:'#F7F2EA', dc:null, lb:'#E8483B', art:'dice'},
+  {id:'custom', zh:'自定义', en:'CUSTOM', sl:'#EDE6DA', dc:'#2b2b2b', lb:'#F2C230', art:'search'},
+  {id:'lofi', zh:'低保真', en:'LO-FI', qs:['lofi','lo-fi','lofi hip hop','chillhop'], sl:'#F3B6C8', dc:'#B9A6E0', lb:'#FFE3A3', art:'moon'},
+  {id:'jazz', zh:'爵士', en:'JAZZ', qs:['jazz','smooth jazz','swing','jazz piano'], sl:'#2E3A59', dc:'#1b1b1b', lb:'#F2C230', art:'sax'},
+  {id:'bossa', zh:'波萨诺瓦', en:'BOSSA NOVA', qs:['bossa nova','bossa','samba jazz','brazilian jazz'], sl:'#F1D9AE', dc:'#3EC1D3', lb:'#F7F2EA', art:'palm'},
+  {id:'chill', zh:'轻松', en:'CHILL', qs:['chill','chillout','downtempo','relaxing'], sl:'#A9CBEF', dc:'#3EC1D3', lb:'#F3B6C8', art:'cloud'},
+  {id:'electronic', zh:'电子', en:'ELECTRO', qs:['electronic','house','techno','electro'], sl:'#3EC1D3', dc:'#1d2b4f', lb:'#F08A2E', art:'wave'},
+  {id:'synthwave', zh:'合成器浪潮', en:'SYNTHWAVE', qs:['synthwave','retrowave','80s synth','synthpop'], sl:'#2B1846', dc:'#FF4FA3', lb:'#2B1846', art:'sunset'},
+  {id:'chiptune', zh:'8-bit', en:'CHIPTUNE', qs:['chiptune','8-bit','8bit','video game music'], sl:'#7BC67E', dc:'#24211D', lb:'#E8483B', art:'pad'},
+  {id:'ambient', zh:'氛围', en:'AMBIENT', qs:['ambient','atmospheric','drone','space ambient'], sl:'#C9D8C5', dc:'#9ED0C8', lb:'#F7F2EA', art:'hills'},
+  {id:'meditation', zh:'冥想', en:'MEDITATE', qs:['meditation','relaxation','healing','sleep music'], sl:'#2B3B3A', dc:'#7FB59A', lb:'#F3B6C8', art:'lotus'},
+  {id:'piano', zh:'钢琴', en:'PIANO', qs:['piano','solo piano','piano instrumental'], sl:'#F2EEE6', dc:'#222', lb:'#E8483B', art:'keys'},
+  {id:'guitar', zh:'木吉他', en:'GUITAR', qs:['acoustic guitar','fingerstyle','guitar instrumental'], sl:'#EFE2C8', dc:'#8A5A35', lb:'#F2EEE6', art:'guitar'},
+  {id:'classical', zh:'古典', en:'CLASSIC', qs:['classical','orchestral','string quartet','baroque'], sl:'#8C5A3C', dc:'#5b2a1f', lb:'#EBDDBF', art:'column'},
+  {id:'cinematic', zh:'电影感', en:'CINEMATIC', qs:['cinematic','epic orchestral','soundtrack','trailer music'], sl:'#D9A441', dc:'#1b1b1b', lb:'#F7F2EA', art:'clap'},
+  {id:'folk', zh:'民谣', en:'FOLK', qs:['folk','acoustic folk','singer songwriter','indie folk'], sl:'#9DB36B', dc:'#6E4B2E', lb:'#F2C230', art:'tree'},
+  {id:'blues', zh:'蓝调', en:'BLUES', qs:['blues','blues rock','delta blues','slow blues'], sl:'#1F3D73', dc:'#3B7DD8', lb:'#F2EEE6', art:'note'},
+  {id:'funk', zh:'放克·灵魂', en:'FUNK·SOUL', qs:['funk','soul','groove','r&b'], sl:'#5B2A86', dc:'#F08A2E', lb:'#FFE3F1', art:'disco'},
+  {id:'rock', zh:'摇滚', en:'ROCK', qs:['rock','indie rock','alternative rock','guitar rock'], sl:'#E8483B', dc:'#C9302C', lb:'#2a5ca3', art:'bolt'},
+  {id:'hiphop', zh:'嘻哈', en:'HIP-HOP', qs:['hip hop','rap beat','boom bap','instrumental hip hop'], sl:'#F2C230', dc:'#3B7DD8', lb:'#F2EEE6', art:'boombox'},
+  {id:'world', zh:'世界', en:'WORLD', qs:['latin','afrobeat','reggae','flamenco','world music'], sl:'#F08A2E', dc:'#3BA55C', lb:'#F7F2EA', art:'sun'},
 ];
 const byId = id => GENRES.find(g => g.id === id);
-const REAL = GENRES.filter(g => g.q);
+const REAL = GENRES.filter(g => g.qs);   // “随机”会从这些里抽
 
 // 16x16 像素小图（用字符画写，# = 主色，o = 副色）
 const ART = {
@@ -324,7 +364,20 @@ const ART = {
   sun:['................','.......o........','...o.......o....','......###.......','....#######.....','....#######..o..','.o.#########....','...#########....','...#########....','....#######..o..','....#######.....','......###.......','...o.......o....','.......o........','................','................'],
   cloud:['................','................','................','......####......','....#######.....','...#########....','.#############..','################','################','.##############.','................','...o....o....o..','..o....o....o...','.o....o....o....','................','................'],
 };
+Object.assign(ART, {
+  search:['................','...######.......','..#......#......','.#..oooo..#.....','.#.o....o.#.....','.#.....o..#.....','.#....o...#.....','.#........#.....','..#...o..#......','...######.......','........###.....','.........###....','..........###...','...........###..','................','................'],
+  palm:['................','....###..###....','..##...##...##..','.#.....##.....#.','.......##.......','........#.......','........#.......','.......##.......','.......#........','.......#........','......##........','......#.........','oooooooooooooooo','oo..oo..oo..oo..','oooooooooooooooo','................'],
+  sunset:['................','................','......oooo......','....oooooooo....','...oooooooooo...','...oooooooooo...','................','...oooooooooo...','....oooooooo....','................','################','..#...#..#...#..','################','.#....#..#....#.','################','#.....#..#.....#'],
+  pad:['................','................','................','................','...##########...','..############..','.###o#####oo###.','.##ooo#######o#.','.###o####o#####.','.##############.','.####......####.','..##........##..','................','................','................','................'],
+  lotus:['................','................','.......##.......','......####......','......####......','..##..####..##..','..###.####.###..','...###.##.###...','....###..###....','.....######.....','.oo..........oo.','..oooooooooooo..','................','................','................','................'],
+  guitar:['...........##...','..........##....','.........##.....','........##......','.......##.......','....oo##........','..oooooo........','.oooooooo.......','.ooo##ooo.......','..oo##oo........','.oooooooo.......','.ooooooooo......','..ooooooo.......','...ooooo........','................','................'],
+  clap:['................','................','..#o#o#o#o#o#o#.','.#o#o#o#o#o#o#..','................','.##############.','.#o#o#o#o#o#o##.','.##############.','.##############.','.##############.','.##############.','.##############.','.##############.','................','................','................'],
+  note:['................','......#######...','......#.....#...','......#######...','......#.....#...','......#.....#...','......#.....#...','....###...###...','...####..####...','....##....##....','................','.o....o....o....','o....o....o.....','................','...o....o....o..','..o....o....o...'],
+  disco:['.......#........','.......#........','.....######.....','....#o#o#o#o....','...#o#o#o#o#o...','...o#o#o#o#o#...','...#o#o#o#o#o...','...o#o#o#o#o#...','....o#o#o#o#....','.....######.....','................','.o..........o...','................','...o......o.....','................','................'],
+});
 const ART_COLORS = {
+  search:['#24211D','#E8483B'], palm:['#2F6B3A','#3EC1D3'], sunset:['#FF4FA3','#FFB547'], pad:['#24211D','#E8483B'],
+  lotus:['#F3B6C8','#7FB59A'], guitar:['#3a2a1d','#D9935A'], clap:['#24211D','#F7F2EA'], note:['#F2EEE6','#8FB8E8'], disco:['#C9CDD6','#FFE3F1'],
   dice:['#24211D','#E8483B'], moon:['#FFF6D9','#ffffff'], sax:['#F2C230','#F7F2EA'], wave:['#1d2b4f','#ffffff'],
   hills:['#5E8C6A','#F2C230'], keys:['#24211D','#F2EEE6'], column:['#EBDDBF','#C9A56B'], bolt:['#F2C230','#F7F2EA'],
   boombox:['#24211D','#3B7DD8'], tree:['#4F6B33','#6E4B2E'], sun:['#F2C230','#FFF6D9'], cloud:['#ffffff','#3B7DD8'],
@@ -354,11 +407,18 @@ const st = {
   genre: store.get('genre','random'),
   clip: store.get('clip',60),
   trans: store.get('trans','xfade'),
+  customQ: store.get('customQ',''),
   history: [], idx: -1, cur: null,
   clipStart: 0, clipEnd: Infinity, fading: false, advancing: false, busy: false, errors: 0,
 };
 const pools = {}; // genreId -> {items:[], pageCount, seenPages:Set}
-const played = new Set();
+// 听过的歌记在本机（最多 4000 首），刷新、下次再来都会优先跳过
+const played = new Set(store.get('played', []));
+function markPlayed(id){
+  played.add(id);
+  const arr = [...played]; if(arr.length > 4000) arr.splice(0, arr.length-4000);
+  store.set('played', arr);
+}
 
 // ---------- UI build ----------
 const wall = $('#wall');
@@ -373,7 +433,7 @@ GENRES.forEach(g=>{
       <i class="bracket l"></i><i class="bracket r"></i>
     </div>
     <div class="cap">${g.zh}<small>${g.en}</small></div>`;
-  b.addEventListener('click', ()=>{ press(); selectGenre(g.id, true); });
+  b.addEventListener('click', ()=>{ press(); if(g.id==='custom' && !st.customQ){ selectGenre('custom', false); $('#customQ').focus(); return; } selectGenre(g.id, true); });
   wall.appendChild(b);
 });
 const blocks = $('#blocks');
@@ -387,12 +447,16 @@ function setPressed(){
     ? (VOL_OK ? '前后两首重叠约 6 秒' : '这台设备不支持，会变成直接切')
     : st.trans==='blip' ? '换歌时哔哔一下' : '一首完马上接下一首';
   const g = byId(st.genre);
-  $('#lcdGenre').textContent = g.en;
+  $('#lcdGenre').textContent = g.id==='custom' && st.customQ ? st.customQ.toUpperCase().slice(0,14) : g.en;
+  $('#customBox').hidden = st.genre !== 'custom';
+  const cc = wall.querySelector('.rec[data-id="custom"] .cap');
+  if(cc) cc.innerHTML = '自定义<small>'+(st.customQ ? esc(st.customQ.toUpperCase()) : 'CUSTOM')+'</small>';
   $('#lcdMode').textContent = st.clip ? fmt(st.clip) : 'FULL';
   $('#modeHint').textContent = st.clip ? `每首 ${st.clip>=60? st.clip/60+' 分钟' : st.clip+' 秒'}，自动接下一首` : '每首放完整，再接下一首';
 }
 
 // ---------- helpers ----------
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 const fmt = s => { s = Math.max(0, Math.floor(s||0)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
 const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
 const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
@@ -471,37 +535,60 @@ function norm(x, gid){
     page:x.foreign_landing_url || ('https://openverse.org/audio/'+x.id), license:lic, licenseUrl:x.license_url||'',
     source:x.source||x.provider||'', duration:x.duration?x.duration/1000:0, cover:x.thumbnail||'', genre:gid };
 }
-async function fetchPage(g, page){
-  const url = `${API}?q=${encodeURIComponent(g.q)}&category=music&page_size=20&page=${page}&mature=false`;
-  const key = 'c-'+g.id+'-'+page;
+async function fetchPage(q, page, gid){
+  const url = `${API}?q=${encodeURIComponent(q)}&category=music&page_size=20&page=${page}&mature=false`;
+  const key = 'c-'+q+'-'+page;
   const c = store.get(key, null);
   if(c && Date.now()-c.t < CACHE_HOURS*3600e3) return c.d;
   const r = await fetch(url, {headers:{'Accept':'application/json'}});
   if(r.status===429) throw Object.assign(new Error('rate'),{code:429});
   if(!r.ok) throw Object.assign(new Error('http '+r.status),{code:r.status});
   const j = await r.json();
-  const d = {pageCount:j.page_count||1, results:(j.results||[]).filter(playable).map(x=>norm(x,g.id))};
+  const d = {pageCount:j.page_count||1, results:(j.results||[]).filter(playable).map(x=>norm(x,gid))};
   store.set(key, {t:Date.now(), d});
+  store.set('pc-'+q, d.pageCount);
   return d;
 }
+// 曲库缓存会越积越多：只保留最近 60 页
+function pruneCache(){
+  try{
+    const keys = Object.keys(localStorage).filter(k=>k.startsWith('mt-c-'));
+    if(keys.length <= 60) return;
+    keys.map(k=>[k, (JSON.parse(localStorage.getItem(k))||{}).t||0]).sort((a,b)=>a[1]-b[1])
+      .slice(0, keys.length-60).forEach(([k])=>localStorage.removeItem(k));
+  }catch{}
+}
+const keywordsOf = g => g.id==='custom' ? (st.customQ ? [st.customQ] : []) : g.qs;
+const seenPages = {};   // 本次打开已经翻过的页：q -> Set
 async function fillPool(g){
-  const p = pools[g.id] ||= {items:[], pageCount:null, seen:new Set()};
-  const max = Math.min(p.pageCount || 4, 12);
-  let page = rnd(1, max), tries = 0;
-  while(p.seen.has(page) && tries++ < 12) page = rnd(1, max);
-  if(p.seen.size >= max) p.seen.clear();
-  let d;
-  try{ d = await fetchPage(g, page); }
-  catch(e){ if(e.code===429) throw e; if(page!==1){ page = 1; d = await fetchPage(g, 1); } else throw e; }
-  p.seen.add(page); p.pageCount = d.pageCount;
-  const fresh = d.results.filter(t=>!played.has(t.id) && !p.items.some(i=>i.id===t.id));
-  p.items.push(...shuffle(fresh));
+  const p = pools[g.id] ||= {items:[]};
+  const qs = keywordsOf(g);
+  if(!qs.length) throw Object.assign(new Error('请先输入关键词'),{code:'noq'});
+  // 每次随机挑一个搜索词 + 随机一页；全是听过的就换一页再试
+  for(let attempt=0; attempt<5; attempt++){
+    const q = qs[rnd(0, qs.length-1)];
+    const max = Math.min(store.get('pc-'+q, 3), 12);
+    const seen = seenPages[q] ||= new Set();
+    if(seen.size >= max) seen.clear();
+    let page = rnd(1, max), guard = 0;
+    while(seen.has(page) && guard++ < 20) page = rnd(1, max);
+    let d;
+    try{ d = await fetchPage(q, page, g.id); }
+    catch(e){ if(e.code===429) throw e; if(page!==1){ try{ d = await fetchPage(q, 1, g.id); page = 1; }catch(e2){ if(e2.code===429) throw e2; continue; } } else continue; }
+    seen.add(page);
+    const have = new Set(p.items.map(i=>i.id));
+    const fresh = d.results.filter(t=>!played.has(t.id) && !have.has(t.id));
+    if(fresh.length){ p.items.push(...shuffle(fresh)); pruneCache(); return p; }
+    p.last = d.results;
+  }
+  // 翻了几页全是听过的：这个风格差不多听完一轮了，允许重播
+  const again = shuffle((p.last||[]).filter(t=>!p.items.some(i=>i.id===t.id)));
+  if(again.length){ toast('「'+g.zh+'」差不多都听过一轮了，开始重播'); p.items.push(...again); }
   return p;
 }
 async function nextFromGenre(g){
   let p = pools[g.id];
   if(!p || !p.items.length) p = await fillPool(g);
-  if(!p.items.length) p = await fillPool(g);
   const t = p.items.shift();
   if(p.items.length < 3) fillPool(g).catch(()=>{});   // 后台补货
   return t;
@@ -538,7 +625,7 @@ async function playNext(xf=0){
   try{
     const t = await getNextTrack();
     if(!t) throw new Error('empty');
-    played.add(t.id); st.history.push(t); st.idx = st.history.length-1;
+    markPlayed(t.id); st.history.push(t); st.idx = st.history.length-1;
     if(st.history.length > 200){ st.history.shift(); st.idx--; }
     st.busy = false;
     load(t, xf);
@@ -546,6 +633,7 @@ async function playNext(xf=0){
     st.busy = false; st.advancing = false;
     if(xf && !audio.paused) return;   // 交叉淡化时取歌失败：让当前这首继续放
     setPlayingUI(false);
+    if(e.code==='noq'){ lcd('NEED A WORD', '▸ 在下面输入一个关键词再播放'); $('#customQ').focus(); return; }
     if(e.code===429){ lcd('LIMIT REACHED', '▸ 今天免费次数用完了，过一会儿再试'); toast('Openverse 免费接口暂时达到上限，稍后再试'); }
     else { lcd('NO SIGNAL', '▸ 没连上曲库，检查网络后再按一次'); toast('暂时没取到歌曲：'+(e.message||'网络错误')); }
   }
@@ -654,7 +742,6 @@ function mix(){
 }
 
 // ---------- tracklist ----------
-const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderTracks(){
   const ol = $('#tracks');
   if(!st.history.length){ return; }
@@ -712,16 +799,29 @@ document.addEventListener('keydown', e=>{
   else if(e.key==='ArrowLeft'){ press(); prev(); }
 });
 
+// 自定义关键词
+const SUGG = ['rain','coffee shop','cello','ukulele','ocean','christmas','city night','harp'];
+$('#sugg').innerHTML = SUGG.map(w=>`<button type="button" data-w="${w}">${w}</button>`).join('');
+$('#customQ').value = st.customQ;
+function setCustom(q){
+  q = q.trim().slice(0,40); if(!q) { $('#customQ').focus(); return; }
+  st.customQ = q; store.set('customQ', q); delete pools.custom;
+  $('#customQ').value = q; $('#customQ').blur();
+  selectGenre('custom', true);
+}
+$('#customBox').addEventListener('submit', e=>{ e.preventDefault(); press(); setCustom($('#customQ').value); });
+$('#sugg').addEventListener('click', e=>{ const b = e.target.closest('button'); if(b){ press(); setCustom(b.dataset.w); } });
+
 // theme
 const sun = 'M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z';
 const moon = 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z';
 function applyTheme(t){
   document.documentElement.dataset.theme = t;
   $('#themeIcon').setAttribute('d', t==='dark' ? sun : moon);
-  document.querySelector('meta[name=theme-color]').content = t==='dark' ? '#17181B' : '#F3EEE5';
+  document.querySelector('meta[name=theme-color]').content = t==='dark' ? '#111214' : '#F3EEE5';
 }
-applyTheme(store.get('theme','light'));
-$('#themeBtn').addEventListener('click', ()=>{ const t = document.documentElement.dataset.theme==='dark'?'light':'dark'; store.set('theme',t); applyTheme(t); });
+applyTheme(store.get('theme2','dark'));
+$('#themeBtn').addEventListener('click', ()=>{ const t = document.documentElement.dataset.theme==='dark'?'light':'dark'; store.set('theme2',t); applyTheme(t); });
 
 setPressed();
 })();
