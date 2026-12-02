@@ -1,5 +1,5 @@
 {
-  "v": "2026-12-02i",
+  "v": "2026-12-02j",
   "note": "Jamendo 曲目清单（大陆备用路线）。每首：[编号, 歌名, 作者, 授权, 秒数]",
   "genres": {
     "lofi": [
@@ -2238,7 +2238,11 @@
       [1879169, "Queen of Evening", "Radio Nowhere", "by-nc-sa 3.0", 280],
       [1879170, "Spyboy", "Radio Nowhere", "by-nc-sa 3.0", 254],
       [1879174, "Another Dance", "Radio Nowhere", "by-nc-sa 3.0", 253],
-      [1879185, "December Girl", "Radio Nowhere", "by-nc-sa 3.0", 235]
+      [1879185, "December Girl", "Radio Nowhere", "by-nc-sa 3.0", 235],
+      [1165004, "Eye Of The Storm", "Modern Pitch", "by-sa 3.0", 294],
+      [1165005, "Boys, Girls, Toys & Words", "Modern Pitch", "by-sa 3.0", 357],
+      [1165006, "All Your Body Moving", "Modern Pitch", "by-sa 3.0", 237],
+      [1165007, "Our World", "Modern Pitch", "by-sa 3.0", 254]
     ],
     "hiphop": [
       [1398992, "Slim Shady | Eminem Type Beat - Hip Hop Rap Instrumental (prod. Eddie TheFoxold)", "Eddie TheFoxold", "by-nc-sa 3.0", 217],
