@@ -1,5 +1,5 @@
 {
-  "v": "2026-12-02e",
+  "v": "2026-12-02f",
   "note": "Jamendo 曲目清单（大陆备用路线）。每首：[编号, 歌名, 作者, 授权, 秒数]",
   "genres": {
     "lofi": [
@@ -302,7 +302,14 @@
       [47899, "Le swing du dieu grec", "En attendant Mado", "by-nc-sa 2.0", 181],
       [17493, "Summer Swing", "Piergiorgio Lucidi", "by-nc-nd 2.5", 140],
       [1270573, "The Sad Sad Swing", "Régis V. Gronoff", "by-nc-nd 3.0", 381],
-      [354912, "SWING IN ORLEANS", "JAY MARTINEZ", "by-nc-nd 3.0", 261]
+      [354912, "SWING IN ORLEANS", "JAY MARTINEZ", "by-nc-nd 3.0", 261],
+      [2335176, "000", "Roberto Maria Germano", "by-nc-nd 3.0", 192],
+      [2335177, "001", "Roberto Maria Germano", "by-nc-nd 3.0", 173],
+      [2335178, "002", "Roberto Maria Germano", "by-nc-nd 3.0", 209],
+      [2335179, "003", "Roberto Maria Germano", "by-nc-nd 3.0", 178],
+      [2335181, "004", "Roberto Maria Germano", "by-nc-nd 3.0", 204],
+      [2335182, "005", "Roberto Maria Germano", "by-nc-nd 3.0", 205],
+      [2335180, "006", "Roberto Maria Germano", "by-nc-nd 3.0", 176]
     ],
     "bossa": [
       [288795, "Bossa Nova: Cafe", "Fhernando", "by-nc-sa 3.0", 233],
