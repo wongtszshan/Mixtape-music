@@ -117,6 +117,8 @@ a{color:inherit}
 /* ---------- controls ---------- */
 .controls{max-width:440px;margin:22px auto 0;display:grid;gap:12px}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg3{grid-template-columns:repeat(3,1fr)}
+.ctl-label #trHint,.ctl-label #modeHint{text-align:right}
 .seg button{min-height:46px;border-radius:10px;font-size:.72rem;font-weight:600;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .seg button small{font-family:var(--mono);font-size:.48rem;color:var(--ink2);font-weight:600;letter-spacing:.06em}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
@@ -251,9 +253,12 @@ body.is-playing .rec[aria-pressed="true"] .disc{animation:spin 3.2s linear infin
         <button data-sec="120" aria-pressed="false">2 分钟<small>2:00</small></button>
         <button data-sec="0" aria-pressed="false">完整<small>FULL</small></button>
       </div>
-      <button class="toggle" id="sfxBtn" aria-pressed="true">
-        <span>8-bit 过场音<small>换歌时“哔哔”一下，像磁带换面</small></span><span class="sw" aria-hidden="true"></span>
-      </button>
+      <div class="ctl-label" style="margin-top:6px"><span>换歌方式</span><span id="trHint"></span></div>
+      <div class="seg seg3" id="trSeg" role="group" aria-label="换歌方式">
+        <button data-tr="cut" aria-pressed="false">直接切<small>CUT</small></button>
+        <button data-tr="blip" aria-pressed="false">8-bit 哔哔<small>BLIP</small></button>
+        <button data-tr="xfade" aria-pressed="true">淡入淡出<small>X-FADE</small></button>
+      </div>
     </div>
   </section>
 
@@ -270,13 +275,14 @@ body.is-playing .rec[aria-pressed="true"] .disc{animation:spin 3.2s linear infin
       <summary>音乐从哪里来？</summary>
       <p>所有歌曲都来自 <a href="https://openverse.org/" target="_blank" rel="noopener">Openverse ↗</a>：一个收录开放授权（Creative Commons 等）作品的搜索引擎，不用注册就能调用。歌曲本身大多来自 Jamendo、ccMixter、Wikimedia Commons 等平台。</p>
       <p>每首歌都标了作者和授权，点 ↗ 能看到原始页面。免费接口每天有次数限制，播放器会把搜到的歌缓存一天，尽量少请求。</p>
-      <p>“片段”模式会跳过前奏，从歌曲约四分之一处开始播，结尾 3 秒淡出（iPhone 不支持网页调音量，所以会直接切）。</p>
+      <p>“片段”模式会跳过前奏，从歌曲约四分之一处开始播。“淡入淡出”会让前后两首重叠约 6 秒，前一首渐弱、后一首渐强；iPhone / iPad 的网页不允许调音量，所以在那上面会变成直接切换。</p>
     </details>
   </section>
 </main>
 
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="auto" playsinline></audio>
+<audio id="audio2" preload="auto" playsinline></audio>
 
 <script>
 (() => {
@@ -335,7 +341,11 @@ function pixelSVG(name){
 
 // ---------- state ----------
 const $ = s => document.querySelector(s);
-const audio = $('#audio');
+const decks = [$('#audio'), $('#audio2')];
+let audio = decks[0];   // 正在播的那台“卡座”
+const VOL_OK = (()=>{ try{ const a=new Audio(); a.volume=.5; return Math.abs(a.volume-.5)<.01; }catch{ return false; } })();
+const XF = 6;          // 自动换歌时重叠秒数
+const XF_MANUAL = 1.5; // 手动切歌时重叠秒数
 const store = {
   get(k,d){ try{ const v = localStorage.getItem('mt-'+k); return v===null ? d : JSON.parse(v); }catch{ return d; } },
   set(k,v){ try{ localStorage.setItem('mt-'+k, JSON.stringify(v)); }catch{} }
@@ -343,7 +353,7 @@ const store = {
 const st = {
   genre: store.get('genre','random'),
   clip: store.get('clip',60),
-  sfx: store.get('sfx',true),
+  trans: store.get('trans','xfade'),
   history: [], idx: -1, cur: null,
   clipStart: 0, clipEnd: Infinity, fading: false, advancing: false, busy: false, errors: 0,
 };
@@ -372,7 +382,10 @@ for(let i=0;i<24;i++) blocks.appendChild(document.createElement('i'));
 function setPressed(){
   wall.querySelectorAll('.rec').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.id===st.genre)));
   document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed', String(+b.dataset.sec===st.clip)));
-  $('#sfxBtn').setAttribute('aria-pressed', String(st.sfx));
+  document.querySelectorAll('#trSeg button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.tr===st.trans)));
+  $('#trHint').textContent = st.trans==='xfade'
+    ? (VOL_OK ? '前后两首重叠约 6 秒' : '这台设备不支持，会变成直接切')
+    : st.trans==='blip' ? '换歌时哔哔一下' : '一首完马上接下一首';
   const g = byId(st.genre);
   $('#lcdGenre').textContent = g.en;
   $('#lcdMode').textContent = st.clip ? fmt(st.clip) : 'FULL';
@@ -385,12 +398,14 @@ const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
 const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 let toastT;
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),3200); }
+let lcdTok = 0;
 function lcd(title, sub){
-  const span = $('#mqText'), mq = $('#mq');
+  const span = $('#mqText'), mq = $('#mq'), tok = ++lcdTok;
   span.textContent = title;
   mq.classList.remove('run'); span.style.removeProperty('--mqd');
   // 太长就滚动显示
   requestAnimationFrame(()=>{
+    if(tok !== lcdTok) return;   // 已经有更新的内容，这次作废
     if(span.scrollWidth > mq.clientWidth + 4){
       span.textContent = title + '   ·   ' + title + '   ·   ';
       mq.style.setProperty('--mqd', Math.max(8, title.length*0.45)+'s');
@@ -423,13 +438,11 @@ function unlockAudio(){
   try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); }catch{}
   if(unlocked) return;
   unlocked = true;
-  if(!audio.src){
-    const s = silentWav(); audio.src = s;
-    audio.play().then(()=>{ if(audio.src===s) audio.pause(); }).catch(()=>{});
-  }
+  const s = silentWav();
+  decks.forEach(d=>{ if(!d.src){ d.src = s; d.play().then(()=>{ if(d.src===s) d.pause(); }).catch(()=>{}); } });
 }
 function blip(){
-  if(!st.sfx || !actx) return Promise.resolve();
+  if(st.trans!=='blip' || !actx) return Promise.resolve();
   return new Promise(res=>{
     const t0 = actx.currentTime + .02;
     [988, 1319, 1760].forEach((f,i)=>{
@@ -504,33 +517,59 @@ async function getNextTrack(){
 }
 
 // ---------- playback ----------
-async function playNext(){
+const canXF = () => st.trans==='xfade' && VOL_OK;
+function ramp(el, to, sec, done){
+  clearInterval(el._r);
+  const from = el.volume, steps = Math.max(1, Math.round(sec*20)); let i = 0;
+  el._r = setInterval(()=>{
+    i++; try{ el.volume = Math.min(1, Math.max(0, from + (to-from)*i/steps)); }catch{}
+    if(i>=steps){ clearInterval(el._r); done && done(); }
+  }, 50);
+}
+function stopOthers(){
+  decks.forEach(d=>{ if(d!==audio){ clearInterval(d._r); d.pause(); } });
+}
+async function playNext(xf=0){
   if(st.busy) return;
   // 回退过再按“下一首”：先沿着历史往前走
-  if(st.idx < st.history.length-1){ st.idx++; return load(st.history[st.idx]); }
+  if(st.idx < st.history.length-1){ st.idx++; return load(st.history[st.idx], xf); }
   st.busy = true;
-  lcd('LOADING', '▸ 正在挑一首 '+byId(st.genre).zh+' …'); $('#lcdState').innerHTML = '<span class="blink">● SEEK</span>';
+  if(!xf){ lcd('LOADING', '▸ 正在挑一首 '+byId(st.genre).zh+' …'); $('#lcdState').innerHTML = '<span class="blink">● SEEK</span>'; }
   try{
     const t = await getNextTrack();
     if(!t) throw new Error('empty');
     played.add(t.id); st.history.push(t); st.idx = st.history.length-1;
     if(st.history.length > 200){ st.history.shift(); st.idx--; }
     st.busy = false;
-    load(t);
+    load(t, xf);
   }catch(e){
-    st.busy = false;
+    st.busy = false; st.advancing = false;
+    if(xf && !audio.paused) return;   // 交叉淡化时取歌失败：让当前这首继续放
     setPlayingUI(false);
     if(e.code===429){ lcd('LIMIT REACHED', '▸ 今天免费次数用完了，过一会儿再试'); toast('Openverse 免费接口暂时达到上限，稍后再试'); }
     else { lcd('NO SIGNAL', '▸ 没连上曲库，检查网络后再按一次'); toast('暂时没取到歌曲：'+(e.message||'网络错误')); }
   }
 }
-function load(t){
+function load(t, xf=0){
+  const old = audio;
+  const overlap = xf && canXF() && st.cur && !old.paused;
+  if(overlap){
+    audio = decks[(decks.indexOf(old)+1) % decks.length];   // 换到另一台卡座
+    clearInterval(audio._r); audio.pause();
+  } else {
+    stopOthers(); clearInterval(audio._r);
+  }
   st.cur = t; st.fading = false; st.advancing = false; st.clipStart = 0; st.clipEnd = Infinity;
-  audio.volume = 1;
+  clearInterval(fadeT);
+  audio.volume = overlap ? 0 : 1;
   audio.src = t.url;
   audio.dataset.seek = '1';
   const p = audio.play();
   if(p) p.catch(err=>{ if(err.name==='NotAllowedError'){ setPlayingUI(false); lcd(t.title+' — '+t.artist, '▸ 按红色键开始播放'); } });
+  if(overlap){
+    ramp(audio, 1, xf);
+    ramp(old, 0, xf, ()=>{ old.pause(); });
+  }
   lcd(t.title+' — '+t.artist, `${byId(t.genre).zh} · ${t.license}${t.source?' · '+t.source:''}`);
   $('#lcdTrack').textContent = 'TRK '+String(st.idx+1).padStart(2,'0');
   renderTracks(); media(t);
@@ -544,56 +583,68 @@ function applyClip(){
   }
   st.clipEnd = st.clip ? st.clipStart + st.clip : Infinity;
 }
-async function advance(){
+async function advance(manual){
   if(st.advancing) return; st.advancing = true;
-  audio.pause();
-  await blip();
-  playNext();
+  const xf = canXF() && !audio.paused ? (manual ? XF_MANUAL : XF) : 0;
+  if(!xf){ audio.pause(); await blip(); }
+  playNext(xf);
 }
 let fadeT;
 function startFade(){
   st.fading = true; clearInterval(fadeT);
   fadeT = setInterval(()=>{ audio.volume = Math.max(0, audio.volume - 0.1/FADE); if(audio.volume<=0.02) clearInterval(fadeT); }, 100);
 }
-audio.addEventListener('loadedmetadata', ()=>{ if(audio.dataset.seek==='1'){ audio.dataset.seek=''; if(st.cur) applyClip(); } });
-audio.addEventListener('play', ()=>{ if(st.cur){ setPlayingUI(true); st.errors = 0; } });
-audio.addEventListener('pause', ()=>{ if(st.cur && !st.advancing) setPlayingUI(false); });
-audio.addEventListener('ended', ()=>{ if(st.cur) advance(); });
-audio.addEventListener('error', ()=>{
-  if(!st.cur) return;
-  st.errors++;
-  if(st.errors >= 5){ setPlayingUI(false); lcd('TAPE ERROR', '▸ 连续几首都播不了，换个风格试试'); st.errors = 0; return; }
-  toast('这首播不了，自动跳过'); st.advancing = false; advance();
-});
-audio.addEventListener('timeupdate', ()=>{
-  if(!st.cur) return;
-  const t = audio.currentTime, d = audio.duration;
-  let pos, len;
-  if(st.clip && isFinite(st.clipEnd)){ pos = t - st.clipStart; len = st.clipEnd - st.clipStart; }
-  else { pos = t; len = isFinite(d) ? d : 0; }
-  $('#lcdTime').textContent = fmt(pos)+' / '+fmt(len);
-  const on = len ? Math.round(Math.min(1, Math.max(0,pos/len))*24) : 0;
-  blocks.querySelectorAll('i').forEach((b,i)=>b.classList.toggle('on', i<on));
-  if(st.clip && isFinite(st.clipEnd)){
-    if(!st.fading && t >= st.clipEnd - FADE) startFade();
-    if(t >= st.clipEnd) advance();
-  }
-  if('mediaSession' in navigator && navigator.mediaSession.setPositionState && isFinite(d)){
-    try{ navigator.mediaSession.setPositionState({duration:d, position:Math.min(t,d), playbackRate:1}); }catch{}
-  }
+const mine = e => e.target === audio;   // 只理会“正在播”那台卡座的事件
+decks.forEach(d=>{
+  d.addEventListener('loadedmetadata', e=>{ if(mine(e) && audio.dataset.seek==='1'){ audio.dataset.seek=''; if(st.cur) applyClip(); } });
+  d.addEventListener('play', e=>{ if(mine(e) && st.cur){ setPlayingUI(true); st.errors = 0; } });
+  d.addEventListener('pause', e=>{ if(mine(e) && st.cur && !st.advancing) setPlayingUI(false); });
+  d.addEventListener('ended', e=>{ if(mine(e) && st.cur){ st.advancing = false; advance(false); } });
+  d.addEventListener('error', e=>{
+    if(!mine(e) || !st.cur || !audio.getAttribute('src') || audio.src.startsWith('blob:')) return;
+    st.errors++;
+    if(st.errors >= 5){ setPlayingUI(false); lcd('TAPE ERROR', '▸ 连续几首都播不了，换个风格试试'); st.errors = 0; return; }
+    toast('这首播不了，自动跳过'); st.advancing = false; advance(true);
+  });
+  d.addEventListener('timeupdate', e=>{
+    if(!mine(e) || !st.cur) return;
+    const t = audio.currentTime, dur = audio.duration;
+    let pos, len;
+    if(st.clip && isFinite(st.clipEnd)){ pos = t - st.clipStart; len = st.clipEnd - st.clipStart; }
+    else { pos = t; len = isFinite(dur) ? dur : 0; }
+    $('#lcdTime').textContent = fmt(pos)+' / '+fmt(len);
+    const on = len ? Math.round(Math.min(1, Math.max(0,pos/len))*24) : 0;
+    blocks.querySelectorAll('i').forEach((b,i)=>b.classList.toggle('on', i<on));
+    const xf = canXF() ? XF : 0;
+    if(st.clip && isFinite(st.clipEnd)){
+      if(xf){ if(t >= st.clipEnd - xf) advance(false); }
+      else {
+        if(!st.fading && t >= st.clipEnd - FADE) startFade();
+        if(t >= st.clipEnd) advance(false);
+      }
+    } else if(xf && isFinite(dur) && dur > xf*3 && dur - t <= xf){ advance(false); }
+    if('mediaSession' in navigator && navigator.mediaSession.setPositionState && isFinite(dur)){
+      try{ navigator.mediaSession.setPositionState({duration:dur, position:Math.min(t,dur), playbackRate:1}); }catch{}
+    }
+  });
 });
 
 function togglePlay(){
   if(!st.cur){ playNext(); return; }
-  if(audio.paused){ audio.play().catch(()=>{}); } else audio.pause();
+  if(audio.paused){ audio.play().catch(()=>{}); }
+  else { stopOthers(); clearInterval(audio._r); audio.pause(); if(!st.fading) audio.volume = 1; }
 }
 function prev(){
-  if(st.idx > 0){ st.idx--; load(st.history[st.idx]); }
+  if(st.idx > 0){ st.idx--; load(st.history[st.idx], XF_MANUAL); }
   else if(st.cur){ audio.currentTime = st.clipStart; }
 }
 function selectGenre(id, autoplay){
   st.genre = id; store.set('genre', id); setPressed();
-  if(autoplay){ st.history = st.history.slice(0, st.idx+1); st.advancing = false; audio.pause(); playNext(); }
+  if(autoplay){
+    st.history = st.history.slice(0, st.idx+1); st.advancing = false;
+    if(canXF() && st.cur && !audio.paused) playNext(XF_MANUAL);
+    else { audio.pause(); playNext(); }
+  }
 }
 function mix(){
   const others = REAL.filter(g=>g.id!==st.genre);
@@ -616,7 +667,7 @@ function renderTracks(){
       </button>
       <a class="src" href="${esc(t.page)}" target="_blank" rel="noopener" aria-label="打开原始页面">↗</a>
     </li>`).join('');
-  ol.querySelectorAll('.main').forEach(b=>b.addEventListener('click', ()=>{ press(); st.idx = +b.dataset.i; load(st.history[st.idx]); }));
+  ol.querySelectorAll('.main').forEach(b=>b.addEventListener('click', ()=>{ press(); st.idx = +b.dataset.i; load(st.history[st.idx], XF_MANUAL); }));
   const now = ol.querySelector('.now');
   if(now && window.matchMedia('(min-width:960px)').matches) now.scrollIntoView({block:'nearest'});
 }
@@ -634,14 +685,14 @@ if('mediaSession' in navigator){
   try{
     ms.setActionHandler('play', ()=>audio.play());
     ms.setActionHandler('pause', ()=>audio.pause());
-    ms.setActionHandler('nexttrack', ()=>advance());
+    ms.setActionHandler('nexttrack', ()=>{ st.advancing=false; advance(true); });
     ms.setActionHandler('previoustrack', ()=>prev());
   }catch{}
 }
 
 // ---------- events ----------
 $('#playBtn').addEventListener('click', ()=>{ press(); togglePlay(); });
-$('#nextBtn').addEventListener('click', ()=>{ press(); if(!st.cur) playNext(); else { st.advancing=false; advance(); } });
+$('#nextBtn').addEventListener('click', ()=>{ press(); if(!st.cur) playNext(); else { st.advancing=false; advance(true); } });
 $('#prevBtn').addEventListener('click', ()=>{ press(); prev(); });
 $('#mixBtn').addEventListener('click', ()=>{ press(); mix(); });
 document.querySelectorAll('#seg button').forEach(b=>b.addEventListener('click', ()=>{
@@ -649,7 +700,11 @@ document.querySelectorAll('#seg button').forEach(b=>b.addEventListener('click', 
   // 正在播：按新时长重新计算这首的结束点
   if(st.cur){ st.clipEnd = st.clip ? Math.max(audio.currentTime + 5, st.clipStart + st.clip) : Infinity; if(!st.clip){ st.fading=false; clearInterval(fadeT); audio.volume=1; } }
 }));
-$('#sfxBtn').addEventListener('click', ()=>{ press(); st.sfx = !st.sfx; store.set('sfx', st.sfx); setPressed(); if(st.sfx) blip(); });
+document.querySelectorAll('#trSeg button').forEach(b=>b.addEventListener('click', ()=>{
+  press(); st.trans = b.dataset.tr; store.set('trans', st.trans); setPressed();
+  if(st.trans==='blip') blip();
+  if(st.trans==='xfade' && !VOL_OK) toast('iPhone / iPad 的网页不能调音量，淡入淡出会变成直接切换');
+}));
 document.addEventListener('keydown', e=>{
   if(e.target.closest('input,textarea')) return;
   if(e.code==='Space'){ e.preventDefault(); press(); togglePlay(); }
