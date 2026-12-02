@@ -5,10 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111214">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MIXTAPE">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="description" content="按风格随机播放的复古像素 Mixtape 播放器，音乐来自 Openverse 的开放授权曲库。">
 <title>MIXTAPE · 今天不点歌</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='1' y='3' width='14' height='10' fill='%23E8483B'/%3E%3Crect x='3' y='5' width='10' height='4' fill='%23F7F2EA'/%3E%3Crect x='4' y='6' width='2' height='2' fill='%23222'/%3E%3Crect x='10' y='6' width='2' height='2' fill='%23222'/%3E%3Crect x='5' y='10' width='6' height='2' fill='%23222'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
 <style>
 :root{
   --bg:#F3EEE5; --bg2:#EAE3D6; --ink:#24211D; --ink2:#6B6358; --line:#DDD4C5;
@@ -202,6 +206,39 @@ body.is-playing .rec[aria-pressed="true"] .disc{animation:spin 3.2s linear infin
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,140%);background:var(--ink);color:var(--bg);
   padding:10px 16px;border-radius:12px;font-size:.66rem;max-width:calc(100vw - 32px);transition:transform .3s;z-index:30;text-align:center}
 .toast.show{transform:translate(-50%,0)}
+/* ---------- 网页 app ---------- */
+.only-app{display:none}
+body.standalone .only-app{display:grid}
+.splash{position:fixed;inset:0;z-index:100;background:#101113;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  transition:opacity .45s ease,visibility .45s;padding-bottom:env(safe-area-inset-bottom)}
+.splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splash.off{display:none}
+.sp-tape{width:min(46vw,220px);height:auto;filter:drop-shadow(0 0 24px rgba(167,123,255,.35));animation:tapeIn .5s cubic-bezier(.2,1.3,.5,1) both}
+.sp-tape .reel{transform-box:fill-box;transform-origin:center;animation:reel .5s steps(2) infinite}
+@keyframes reel{50%{transform:scaleX(-1)}}
+@keyframes tapeIn{from{transform:translateY(14px) scale(.92);opacity:0}}
+.sp-title{font-family:var(--mono);font-weight:800;letter-spacing:.42em;margin-right:-.42em;font-size:20px;color:#ffe9f4;
+  text-shadow:0 0 6px rgba(255,79,163,.6),0 0 18px rgba(167,123,255,.45);animation:flick 2.4s .3s 1}
+.sp-sub{font-size:13px;color:#8F8A80;letter-spacing:.2em;margin-right:-.2em}
+.sp-bar{display:grid;grid-template-columns:repeat(10,10px);gap:4px;margin-top:6px}
+.sp-bar i{height:6px;background:#25272C}
+.sp-bar i{animation:fillb .1s steps(1) forwards}
+.sp-bar i:nth-child(1){--c:#ff4fa3;animation-delay:0.15s}
+.sp-bar i:nth-child(2){--c:#f259b8;animation-delay:0.24s}
+.sp-bar i:nth-child(3){--c:#e064cc;animation-delay:0.33s}
+.sp-bar i:nth-child(4){--c:#c96fe0;animation-delay:0.42s}
+.sp-bar i:nth-child(5){--c:#b077f5;animation-delay:0.51s}
+.sp-bar i:nth-child(6){--c:#a77bff;animation-delay:0.60s}
+.sp-bar i:nth-child(7){--c:#8f8bff;animation-delay:0.69s}
+.sp-bar i:nth-child(8){--c:#769fff;animation-delay:0.78s}
+.sp-bar i:nth-child(9){--c:#5ab8ff;animation-delay:0.87s}
+.sp-bar i:nth-child(10){--c:#3fd6ff;animation-delay:0.96s}
+@keyframes fillb{to{background:var(--c);box-shadow:0 0 8px var(--c)}}
+.update{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:14px;
+  background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:8px 8px 8px 16px;font-size:.66rem;
+  box-shadow:0 12px 30px -10px rgba(0,0,0,.6),0 0 0 1px rgba(167,123,255,.25)}
+.update[hidden]{display:none}
+.update button{min-height:44px;padding:0 18px;border-radius:12px;background:linear-gradient(90deg,#ff4fa3,#a77bff);color:#fff;font-weight:700;font-size:.66rem}
 @media (max-width:420px){
   .device{padding:16px 16px 14px;border-radius:28px}
   .pad{gap:8px}
@@ -211,6 +248,19 @@ body.is-playing .rec[aria-pressed="true"] .disc{animation:spin 3.2s linear infin
 </style>
 </head>
 <body>
+<div class="splash" id="splash" aria-hidden="true">
+  <svg class="sp-tape" viewBox="0 0 24 16" shape-rendering="crispEdges">
+    <path fill="#EDE6DA" d="M2 1h20v1h1v12h-1v1H2v-1H1V2h1z"/>
+    <rect x="3" y="3" width="18" height="1" fill="#FF4FA3"/><rect x="3" y="4" width="18" height="1" fill="#A77BFF"/><rect x="3" y="5" width="18" height="1" fill="#3FD6FF"/>
+    <rect x="5" y="7" width="14" height="4" fill="#1b1a20"/>
+    <g class="reel"><rect x="6" y="8" width="3" height="2" fill="#EDE6DA"/><rect x="7" y="8" width="1" height="2" fill="#8d8473"/></g>
+    <g class="reel r2"><rect x="15" y="8" width="3" height="2" fill="#EDE6DA"/><rect x="16" y="8" width="1" height="2" fill="#8d8473"/></g>
+    <rect x="6" y="12" width="12" height="1" fill="#BDB3A3"/><rect x="8" y="13" width="1" height="1" fill="#1b1a20"/><rect x="15" y="13" width="1" height="1" fill="#1b1a20"/>
+  </svg>
+  <div class="sp-title">MIXTAPE</div>
+  <div class="sp-sub">今天不点歌</div>
+  <div class="sp-bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</div>
 <header class="topbar">
   <div class="topbar-in">
     <div class="logo" aria-label="MIXTAPE">
@@ -222,6 +272,9 @@ body.is-playing .rec[aria-pressed="true"] .disc{animation:spin 3.2s linear infin
       <div><span class="neon-word">MIXTAPE</span><small>今天不点歌</small></div>
     </div>
     <div class="spacer"></div>
+    <button class="icon-btn only-app" id="reloadBtn" aria-label="刷新">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+    </button>
     <button class="icon-btn" id="themeBtn" aria-label="切换深色/浅色">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path id="themeIcon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
     </button>
@@ -312,6 +365,9 @@ body.is-playing .rec[aria-pressed="true"] .disc{animation:spin 3.2s linear infin
 </main>
 
 <div class="toast" id="toast" role="status"></div>
+<div class="update" id="updateBar" hidden>
+  <span>有新版本了</span><button id="updateBtn">更新</button>
+</div>
 <audio id="audio" preload="auto" playsinline></audio>
 <audio id="audio2" preload="auto" playsinline></audio>
 
@@ -822,6 +878,39 @@ function applyTheme(t){
 }
 applyTheme(store.get('theme2','dark'));
 $('#themeBtn').addEventListener('click', ()=>{ const t = document.documentElement.dataset.theme==='dark'?'light':'dark'; store.set('theme2',t); applyTheme(t); });
+
+// ---------- 网页 app：启动页 / 刷新 / 新版本提示 ----------
+const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+document.body.classList.toggle('standalone', standalone);
+(function splash(){
+  const el = $('#splash');
+  let firstThisSession = false;
+  try{ firstThisSession = !sessionStorage.getItem('mt-splashed'); sessionStorage.setItem('mt-splashed','1'); }catch{}
+  if(!standalone && !firstThisSession){ el.classList.add('off'); return; }
+  const done = ()=>{ el.classList.add('hide'); setTimeout(()=>el.classList.add('off'), 500); };
+  setTimeout(done, standalone ? 1500 : 1100);
+  el.addEventListener('click', done);
+})();
+$('#reloadBtn').addEventListener('click', ()=>location.reload());
+if('serviceWorker' in navigator && window.isSecureContext){
+  let wantReload = false;   // 只有点了“更新”才刷新，第一次安装不打断播放
+  navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(!wantReload) return; wantReload = false; location.reload(); });
+  navigator.serviceWorker.register('./sw.js').then(reg=>{
+    const offer = w => {
+      if(!w || !navigator.serviceWorker.controller) return;
+      $('#updateBar').hidden = false;
+      $('#updateBtn').onclick = ()=>{ wantReload = true; $('#updateBtn').textContent = '更新中…'; w.postMessage('skipWaiting'); };
+    };
+    if(reg.waiting) offer(reg.waiting);
+    reg.addEventListener('updatefound', ()=>{
+      const w = reg.installing;
+      w && w.addEventListener('statechange', ()=>{ if(w.state==='installed') offer(w); });
+    });
+    // 从后台切回来、或每 30 分钟，检查一次有没有新版本
+    document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') reg.update().catch(()=>{}); });
+    setInterval(()=>reg.update().catch(()=>{}), 30*60*1000);
+  }).catch(()=>{});
+}
 
 setPressed();
 })();

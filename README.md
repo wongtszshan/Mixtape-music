@@ -11,3 +11,8 @@
 音乐来自 [Openverse](https://openverse.org/) 的公开接口，不用注册。歌曲版权归各作者，按各自的 Creative Commons 授权使用。
 
 单文件 `index.html`，在仓库 Settings → Pages 里选 `main` 分支即可上线。
+
+## 存成手机 app
+- iPhone：用 Safari 打开 → 分享 → 添加到主屏幕。安卓：Chrome 菜单 → 添加到主屏幕 / 安装应用。
+- app 里右上角有 ↻ 刷新按钮；有新版本时底部会弹出“有新版本了 · 更新”。
+- 发布新版本时，记得把 `sw.js` 里的 `VERSION` 改一下，app 才会提示更新。
