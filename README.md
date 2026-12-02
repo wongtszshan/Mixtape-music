@@ -8,7 +8,10 @@
 - **曲目单**：播过的歌都会列出来，带作者和授权，点 ↗ 打开原始页面。
 - **锁屏控制**：手机锁屏、耳机按键可以暂停和切歌。
 
-音乐来自 [Openverse](https://openverse.org/) 的公开接口，不用注册。歌曲版权归各作者，按各自的 Creative Commons 授权使用。
+音乐有两条路：
+- **ONLINE**：用 [Openverse](https://openverse.org/) 按风格实时搜 Jamendo 的歌。
+- **LIST**：Openverse 连不上（例如在中国大陆）时，5 秒后自动改读 `data/jamendo-list.json` 这份预先整理的清单，直接从 Jamendo 播放。会记住这个状态，下次直接用清单；后台每 30 分钟试一次 Openverse，通了自动换回。LIST 模式下“自定义”唱片会隐藏。
+- 小屏幕上的 `ONLINE` / `LIST` 标记显示当前走哪条路。歌曲版权归各作者，按各自的 Creative Commons 授权使用。
 
 单文件 `index.html`，在仓库 Settings → Pages 里选 `main` 分支即可上线。
 

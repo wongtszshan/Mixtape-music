@@ -174,6 +174,7 @@ a{color:inherit}
 [data-theme="dark"] .rec[aria-pressed="true"] .sleeve{outline-color:var(--neon1);box-shadow:0 0 18px rgba(255,79,163,.35)}
 body.is-playing .rec[aria-pressed="true"] .disc{animation:spin 3.2s linear infinite}
 @keyframes spin{from{transform:translateY(-6%) rotate(0)}to{transform:translateY(-6%) rotate(360deg)}}
+body.route-list .rec[data-id="custom"],body.route-list #customBox{display:none!important}
 .custom{margin:0 0 22px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:.66rem;color:var(--ink2)}
 .custom-row{display:flex;gap:8px;margin-top:8px}
 .custom input{flex:1;min-width:0;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:.74rem;padding:0 14px}
@@ -240,7 +241,12 @@ body.standalone .only-app{display:grid}
   box-shadow:0 12px 30px -10px rgba(0,0,0,.6),0 0 0 1px rgba(167,123,255,.25)}
 .update[hidden]{display:none}
 .update button{min-height:44px;padding:0 18px;border-radius:12px;background:linear-gradient(90deg,#ff4fa3,#a77bff);color:#fff;font-weight:700;font-size:.66rem}
+.wrap>*{min-width:0}
+.lrow{min-width:0}
+.lrow .chip{flex:none}
 @media (max-width:420px){
+  .lrow .batt{display:none}
+  .lrow{gap:6px}
   .device{padding:16px 16px 14px;border-radius:28px}
   .pad{gap:8px}
   .marquee{font-size:.98rem}
@@ -297,6 +303,7 @@ body.standalone .only-app{display:grid}
             <svg width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h5v1H3v4H1V4h1zM6 1h1v4H5V4h1z"/></svg>
             <span class="chip inv" id="lcdGenre">SHUFFLE</span>
             <span class="chip" id="lcdMode">1:00</span>
+            <span class="chip" id="lcdRoute" title="ONLINE＝在线曲库（Openverse），LIST＝备用清单">ONLINE</span>
             <span class="spacer"></span>
             <div class="eq" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>
             <div class="batt" aria-hidden="true"><b></b><b></b><b></b></div>
@@ -377,6 +384,7 @@ body.standalone .only-app{display:grid}
 'use strict';
 const API = 'https://api.openverse.org/v1/audio/';
 const CACHE_HOURS = 24;
+const NET_TIMEOUT = 5000;   // 5 秒连不上 Openverse 就改走清单
 const FADE = 3;
 
 // 每张唱片：封套颜色 + 唱片颜色 + 标签颜色 + 像素封面图案
@@ -465,6 +473,7 @@ const st = {
   clip: store.get('clip',60),
   trans: store.get('trans','xfade'),
   customQ: store.get('customQ',''),
+  route: store.get('route','online'),
   history: [], idx: -1, cur: null,
   clipStart: 0, clipEnd: Infinity, fading: false, advancing: false, busy: false, errors: 0,
 };
@@ -588,7 +597,8 @@ function playable(x){
 }
 function norm(x, gid){
   const lic = x.license ? (x.license.toLowerCase()==='cc0' ? 'CC0' : x.license.toLowerCase()==='pdm' ? '公共领域' : 'CC '+x.license.toUpperCase()+(x.license_version?' '+x.license_version:'')) : '';
-  return { id:x.id, title:(x.title||'Untitled').trim(), artist:(x.creator||'Unknown').trim(), url:x.url,
+  const jm = (x.url||'').match(/storage\.jamendo\.com\/\?trackid=(\d+)/);
+  return { id: jm ? 'j'+jm[1] : x.id, title:(x.title||'Untitled').trim(), artist:(x.creator||'Unknown').trim(), url:x.url,
     page:x.foreign_landing_url || ('https://openverse.org/audio/'+x.id), license:lic, licenseUrl:x.license_url||'',
     source:x.source||x.provider||'', duration:x.duration?x.duration/1000:0, cover:x.thumbnail||'', genre:gid };
 }
@@ -597,7 +607,11 @@ async function fetchPage(q, page, gid){
   const key = 'c-'+q+'-'+page;
   const c = store.get(key, null);
   if(c && Date.now()-c.t < CACHE_HOURS*3600e3) return c.d;
-  const r = await fetch(url, {headers:{'Accept':'application/json'}});
+  const ctl = new AbortController(), tm = setTimeout(()=>ctl.abort(), NET_TIMEOUT);
+  let r;
+  try{ r = await fetch(url, {headers:{'Accept':'application/json'}, signal:ctl.signal}); }
+  catch(e){ throw Object.assign(new Error('offline'),{code:'net'}); }
+  finally{ clearTimeout(tm); }
   if(r.status===429) throw Object.assign(new Error('rate'),{code:429});
   if(!r.ok) throw Object.assign(new Error('http '+r.status),{code:r.status});
   const j = await r.json();
@@ -631,7 +645,7 @@ async function fillPool(g){
     while(seen.has(page) && guard++ < 20) page = rnd(1, max);
     let d;
     try{ d = await fetchPage(q, page, g.id); }
-    catch(e){ if(e.code===429) throw e; if(page!==1){ try{ d = await fetchPage(q, 1, g.id); page = 1; }catch(e2){ if(e2.code===429) throw e2; continue; } } else continue; }
+    catch(e){ if(e.code===429 || e.code==='net') throw e; if(page!==1){ try{ d = await fetchPage(q, 1, g.id); page = 1; }catch(e2){ if(e2.code===429 || e2.code==='net') throw e2; continue; } } else continue; }
     seen.add(page);
     const have = new Set(p.items.map(i=>i.id));
     const fresh = d.results.filter(t=>!played.has(t.id) && !have.has(t.id));
@@ -650,14 +664,83 @@ async function nextFromGenre(g){
   if(p.items.length < 3) fillPool(g).catch(()=>{});   // 后台补货
   return t;
 }
+// ---------- 两条路：ONLINE = Openverse 实时搜；LIST = 预先整理的 Jamendo 清单 ----------
 async function getNextTrack(){
+  if(st.route === 'list') return nextFromList();
+  try{
+    const t = await getNextOnline();
+    if(t) return t;
+    throw new Error('empty');
+  }catch(e){
+    if(e.code==='net' || e.code===429){            // 连不上 / 今天次数用完 → 改走清单
+      setRoute('list', e.code===429 ? '在线曲库今天次数用完，改用备用清单' : '连不上在线曲库，改用备用清单');
+      return nextFromList();
+    }
+    throw e;
+  }
+}
+async function getNextOnline(){
   if(st.genre !== 'random') return nextFromGenre(byId(st.genre));
   const order = shuffle(REAL.slice());
   let lastErr;
   for(const g of order.slice(0,4)){
-    try{ const t = await nextFromGenre(g); if(t) return t; }catch(e){ lastErr = e; if(e.code===429) throw e; }
+    try{ const t = await nextFromGenre(g); if(t) return t; }catch(e){ lastErr = e; if(e.code===429 || e.code==='net') throw e; }
   }
   throw lastErr || new Error('empty');
+}
+let listData = null;
+async function loadList(){
+  if(listData) return listData;
+  const r = await fetch('data/jamendo-list.json');
+  if(!r.ok) throw Object.assign(new Error('清单读取失败'),{code:'list'});
+  listData = (await r.json()).genres || {};
+  return listData;
+}
+function fromRow(row, gid){
+  const [tid, title, artist, lic, sec] = row;
+  const l = (lic||'').split(' ');
+  return { id:'j'+tid, title, artist, url:`https://prod-1.storage.jamendo.com/?trackid=${tid}&format=mp32`,
+    page:`https://www.jamendo.com/track/${tid}`, license: l[0]==='cc0' ? 'CC0' : 'CC '+(l[0]||'').toUpperCase()+(l[1]?' '+l[1]:''),
+    source:'jamendo · 清单', duration:sec, genre:gid };
+}
+const listPools = {};
+async function nextFromList(){
+  const L = await loadList();
+  let gid = st.genre;
+  if(gid==='random' || gid==='custom' || !L[gid]){ const ids = Object.keys(L); gid = ids[rnd(0, ids.length-1)]; }
+  let pool = listPools[gid];
+  if(!pool || !pool.length){
+    const rows = L[gid] || [];
+    let fresh = rows.filter(r=>!played.has('j'+r[0]));
+    if(!fresh.length){ fresh = rows.slice(); toast('「'+byId(gid).zh+'」清单里的歌都听过一轮了，开始重播'); }
+    pool = listPools[gid] = shuffle(fresh);
+  }
+  const row = pool.shift();
+  return row ? fromRow(row, gid) : null;
+}
+function setRoute(r, msg){
+  const changed = st.route !== r;
+  st.route = r; store.set('route', r);
+  $('#lcdRoute').textContent = r==='list' ? 'LIST' : 'ONLINE';
+  document.body.classList.toggle('route-list', r==='list');
+  if(r==='list' && st.genre==='custom'){ st.genre='random'; store.set('genre','random'); }
+  setPressed();
+  if(changed && msg) toast(msg);
+  if(r==='list') scheduleProbe();
+}
+// 走清单时，后台悄悄测一下 Openverse；通了就换回在线
+let probeT = null;
+async function probeOnline(){
+  const ctl = new AbortController(), tm = setTimeout(()=>ctl.abort(), NET_TIMEOUT);
+  try{
+    const r = await fetch(API+'?q=music&category=music&page_size=1', {signal:ctl.signal});
+    if(r.ok) setRoute('online', '在线曲库连上了，换回在线搜索');
+  }catch{}
+  finally{ clearTimeout(tm); }
+}
+function scheduleProbe(){
+  clearTimeout(probeT);
+  probeT = setTimeout(async ()=>{ await probeOnline(); if(st.route==='list') scheduleProbe(); }, 30*60*1000);   // 每 30 分钟试一次
 }
 
 // ---------- playback ----------
@@ -913,6 +996,8 @@ if('serviceWorker' in navigator && window.isSecureContext){
   }).catch(()=>{});
 }
 
+setRoute(st.route);
+if(st.route==='list') setTimeout(probeOnline, 1500);   // 上次走清单：打开后先在后台测一次
 setPressed();
 })();
 </script>
