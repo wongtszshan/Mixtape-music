@@ -1,5 +1,5 @@
 {
-  "v": "2026-12-02f",
+  "v": "2026-12-02g",
   "note": "Jamendo 曲目清单（大陆备用路线）。每首：[编号, 歌名, 作者, 授权, 秒数]",
   "genres": {
     "lofi": [
@@ -2165,7 +2165,17 @@
       [1872285, "Uplifting Indie-Rock Motivational", "Akashic Records", "by-nc-nd 3.0", 150],
       [1664929, "Happy To Be Here - 1m30s - Upbeat Uplifting Indie Rock", "juqboxmusic", "by-nc-nd 3.0", 94],
       [2127151, "Energetic Indie Rock", "Osipov Vladimir", "by-nc-nd 3.0", 154],
-      [2117731, "Indi Rock - Brith pop Superchunk", "Vitalii Kontsevych", "by-nc-nd 3.0", 235]
+      [2117731, "Indi Rock - Brith pop Superchunk", "Vitalii Kontsevych", "by-nc-nd 3.0", 235],
+      [1001519, "In Your Face", "Brad Sucks", "by-nc-sa 3.0", 201],
+      [1001520, "Come Back", "Brad Sucks", "by-nc-sa 3.0", 205],
+      [1001521, "Feel Free! Plastic Surgery!", "Brad Sucks", "by-nc-sa 3.0", 211],
+      [1001522, "Guess Who's a Mess", "Brad Sucks", "by-nc-sa 3.0", 197],
+      [1001523, "Waste of TV", "Brad Sucks", "by-nc-sa 3.0", 215],
+      [1001524, "Model Home", "Brad Sucks", "by-nc-sa 3.0", 217],
+      [1001525, "The First Thing About Me", "Brad Sucks", "by-nc-sa 3.0", 196],
+      [1001526, "Thanks for the Add", "Brad Sucks", "by-nc-sa 3.0", 220],
+      [1001527, "Fluoride", "Brad Sucks", "by-nc-sa 3.0", 222],
+      [1001528, "Just in a Phase", "Brad Sucks", "by-nc-sa 3.0", 218]
     ],
     "hiphop": [
       [1398992, "Slim Shady | Eminem Type Beat - Hip Hop Rap Instrumental (prod. Eddie TheFoxold)", "Eddie TheFoxold", "by-nc-sa 3.0", 217],
