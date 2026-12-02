@@ -175,8 +175,63 @@ a{color:inherit}
 .bracket{position:absolute;bottom:14%;width:9%;height:16%;background:#2b2a28;border-radius:2px}
 .bracket.l{left:6%}.bracket.r{right:6%}
 .rec[aria-pressed="true"] .disc{transform:translateY(-6%)}
-.rec[aria-pressed="true"] .sleeve{outline:3px solid var(--ink);outline-offset:3px}
-[data-theme="dark"] .rec[aria-pressed="true"] .sleeve{outline-color:var(--neon1);box-shadow:0 0 18px rgba(255,79,163,.35)}
+/* ---------- 唱片墙小特效（只用 transform / opacity 做动画） ---------- */
+.rec .art{isolation:isolate}
+
+/* 扫描光：细光从封套上扫过，每张每 9 秒一次，彼此错开 */
+.sleeve::after{
+  content:"";position:absolute;left:0;right:0;top:0;height:30%;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(255,255,255,.22) 50%,transparent);
+  transform:translateY(-110%);
+  animation:scan 9s linear infinite;
+  animation-delay:calc(var(--i,0) * -.7s);
+}
+@keyframes scan{
+  0%{transform:translateY(-110%)}
+  14%{transform:translateY(360%)}
+  100%{transform:translateY(360%)}
+}
+
+/* 霓虹选中框：选中的那张换成流动的粉紫蓝灯框（替换原来的粉色框） */
+.rec[aria-pressed="true"] .art::before,
+.rec[aria-pressed="true"] .art::after{
+  content:"";position:absolute;left:-4px;top:-4px;width:calc(100% + 8px);aspect-ratio:1;
+  border-radius:8px;z-index:-1;
+  background:linear-gradient(90deg,var(--neon1),var(--neon2),var(--neon3),var(--neon2),var(--neon1));
+  background-size:300% 100%;
+  animation:neonflow 6s linear infinite;
+}
+.rec[aria-pressed="true"] .art::after{filter:blur(10px);opacity:.6}
+[data-theme="light"] .rec[aria-pressed="true"] .art::after{opacity:.35}
+
+/* 触碰故障：点一下（电脑上鼠标移过去）封套抖一下、红蓝分离，0.35 秒就停 */
+.rec.glitching .sleeve svg{animation:glitch .35s steps(4) 1}
+@media (hover:hover){
+  .rec:hover .sleeve svg{animation:glitch .35s steps(4) 1}
+}
+@keyframes glitch{
+  0%{transform:translate(0,0);filter:drop-shadow(2px 0 var(--neon1)) drop-shadow(-2px 0 var(--neon3))}
+  25%{transform:translate(-3px,1px)}
+  50%{transform:translate(3px,-1px);filter:drop-shadow(-3px 0 var(--neon1)) drop-shadow(3px 0 var(--neon3))}
+  75%{transform:translate(-1px,0)}
+  100%{transform:translate(0,0);filter:none}
+}
+
+/* 灯牌标签：选中那张的英文名像 LED 灯牌发光，前面一颗小灯在闪 */
+.rec[aria-pressed="true"] .cap small{
+  color:#ffe9f4;
+  text-shadow:0 0 6px rgba(255,79,163,.7),0 0 14px rgba(167,123,255,.45);
+}
+[data-theme="light"] .rec[aria-pressed="true"] .cap small{
+  color:#c2286f;
+  text-shadow:0 0 8px rgba(255,79,163,.35);
+}
+.rec[aria-pressed="true"] .cap small::before{
+  content:"";display:inline-block;width:6px;height:6px;margin-right:6px;vertical-align:1px;
+  background:var(--neon1);box-shadow:0 0 6px var(--neon1);
+  animation:led 1.2s steps(2) infinite;
+}
+@keyframes led{50%{opacity:.25}}
 body.is-playing .rec[aria-pressed="true"] .disc{animation:spin 3.2s linear infinite}
 @keyframes spin{from{transform:translateY(-6%) rotate(0)}to{transform:translateY(-6%) rotate(360deg)}}
 body.route-list .rec[data-id="custom"],body.route-list #customBox{display:none!important}
@@ -256,7 +311,7 @@ body.standalone .only-app{display:grid}
   .pad{gap:8px}
   .marquee{font-size:.98rem}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -499,9 +554,10 @@ function markPlayed(id){
 
 // ---------- UI build ----------
 const wall = $('#wall');
-GENRES.forEach(g=>{
+GENRES.forEach((g, i)=>{
   const b = document.createElement('button');
   b.className = 'rec'; b.dataset.id = g.id;
+  b.style.setProperty('--i', i);   // 扫描光错开时间用
   b.setAttribute('aria-pressed', String(g.id===st.genre));
   b.setAttribute('aria-label', `${g.zh}（${g.en}）`);
   b.innerHTML = `<div class="art">
@@ -510,6 +566,11 @@ GENRES.forEach(g=>{
       <i class="bracket l"></i><i class="bracket r"></i>
     </div>
     <div class="cap">${g.zh}<small>${g.en}</small></div>`;
+  b.addEventListener('click', ()=>{
+    // 触碰故障：点一下封套抖一下
+    b.classList.remove('glitching'); void b.offsetWidth; b.classList.add('glitching');
+    setTimeout(()=>b.classList.remove('glitching'), 400);
+  });
   b.addEventListener('click', ()=>{ press(); if(g.id==='custom' && !st.customQ){ selectGenre('custom', false); $('#customQ').focus(); return; } selectGenre(g.id, true); });
   wall.appendChild(b);
 });
