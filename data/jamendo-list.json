@@ -1,5 +1,5 @@
 {
-  "v": "2026-12-02l",
+  "v": "2026-12-02m",
   "note": "Jamendo 曲目清单（大陆备用路线）。每首：[编号, 歌名, 作者, 授权, 秒数]",
   "genres": {
     "lofi": [
@@ -326,7 +326,10 @@
       [965513, "Jamie's Song", "Dazie Mae", "by-nc-nd 2.0 fr", 147],
       [965514, "Frozen on the Outskirts of your Heart", "Dazie Mae", "by-nc-nd 2.0 fr", 135],
       [965515, "Sad Depressed & Lonely (don't clap your hands)", "Dazie Mae", "by-nc-nd 2.0 fr", 200],
-      [965516, "The Demon Inside Your Head", "Dazie Mae", "by-nc-nd 2.0 fr", 278]
+      [965516, "The Demon Inside Your Head", "Dazie Mae", "by-nc-nd 2.0 fr", 278],
+      [1895030, "Scott Joplin - The Entertainer", "AurbanniAudio", "by-nc-nd 3.0", 216],
+      [1880317, "I dance to the Jazz of the 50s", "AurbanniAudio", "by-nc-nd 3.0", 116],
+      [1876666, "The Jazz", "AurbanniAudio", "by-nc-nd 3.0", 111]
     ],
     "bossa": [
       [288795, "Bossa Nova: Cafe", "Fhernando", "by-nc-sa 3.0", 233],
@@ -1577,7 +1580,11 @@
       [1900202, "The Little Shepherd (Claude Debussy)", "Abydos Music", "by-nc-nd 3.0", 185],
       [1892528, "Estampes Pagodes (Claude Debussy)", "Abydos Music", "by-nc-nd 3.0", 309],
       [1999068, "Vivaldi - Winter Allegro non molto - The Four Seasons", "Abydos Music", "by-nc-nd 3.0", 210],
-      [1893273, "Gardens in the Rain (Claude Debussy)", "Abydos Music", "by-nc-nd 3.0", 212]
+      [1893273, "Gardens in the Rain (Claude Debussy)", "Abydos Music", "by-nc-nd 3.0", 212],
+      [1876634, "Clair De Lune", "AurbanniAudio", "by-nc-nd 3.0", 230],
+      [1877702, "Arabesque n.1 (Debussy)", "AurbanniAudio", "by-nc-nd 3.0", 225],
+      [1877071, "Air (Bach)", "AurbanniAudio", "by-nc-nd 3.0", 196],
+      [1895510, "Mozart Sonata No.4 K.282 Allegro", "AurbanniAudio", "by-nc-nd 3.0", 103]
     ],
     "cinematic": [
       [1875141, "Inspiring Cinematic Piano (Version 1)", "makesound", "by-nc-nd 3.0", 96],
@@ -1962,7 +1969,8 @@
       [442059, "Blue Body Knows Rock", "Fred Bau", "by-nd 2.0", 273],
       [954972, "Rock Ode For A Little Blue Feather", "P4MP", "by-nc-sa 3.0", 144],
       [893523, "rock n' blues", "Han Sino", "by-sa 3.0", 270],
-      [2314540, "Raw Vintage Blues Groove - Garage Rock Instrumental", "Jim Guittard", "by-nc-nd 3.0", 93]
+      [2314540, "Raw Vintage Blues Groove - Garage Rock Instrumental", "Jim Guittard", "by-nc-nd 3.0", 93],
+      [1875816, "The Blues", "AurbanniAudio", "by-nc-nd 3.0", 129]
     ],
     "funk": [
       [925452, "Museum (Fakeout Funk)", "Professor Kliq", "by-sa 3.0", 317],
@@ -2074,7 +2082,8 @@
       [486770, "Souls of Gaia", "PeerGynt Lobogris", "by-nc-nd 3.0", 195],
       [1744041, "Soul Fly", "PNFA", "by-sa 3.0", 348],
       [417092, "My urban soul", "K4MMERER", "by-sa 3.0", 322],
-      [662844, "Souls of Gaia", "PeerGynt Lobogris", "by-nc-sa 3.0", 198]
+      [662844, "Souls of Gaia", "PeerGynt Lobogris", "by-nc-sa 3.0", 198],
+      [1889652, "Funk in the style of the 70s", "AurbanniAudio", "by-nc-nd 3.0", 150]
     ],
     "rock": [
       [19239, "Leave me now", "November11", "by-nd 2.5", 285],
@@ -2563,7 +2572,8 @@
       [1329945, "Barricade", "Scott Holmes", "by-nc 3.0", 67],
       [1329946, "Magical Moments", "Scott Holmes", "by-nc 3.0", 245],
       [1329947, "Against All Odds", "Scott Holmes", "by-nc 3.0", 170],
-      [1329948, "Inspiring Corporate", "Scott Holmes", "by-nc 3.0", 149]
+      [1329948, "Inspiring Corporate", "Scott Holmes", "by-nc 3.0", 149],
+      [1891926, "Corporate Music for Commercial Motivation", "AurbanniAudio", "by-nc-nd 3.0", 142]
     ]
   }
 }
