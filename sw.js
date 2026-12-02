@@ -1,5 +1,5 @@
 // 每次发布新版本，把这个版本号改一下，打开的 app 就会提示“有新版本”
-const VERSION = 'mixtape-2026-12-02-8';
+const VERSION = 'mixtape-2026-12-02-9';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-64.png', './data/jamendo-list.json'];
 
