@@ -203,9 +203,10 @@ body.is-playing .rec[aria-pressed="true"] .disc{animation:spin 3.2s linear infin
 .about{margin-top:18px;font-size:.62rem;color:var(--ink2);line-height:1.7}
 .about summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--ink)}
 .about p{margin:4px 0 8px}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,140%);background:var(--ink);color:var(--bg);
-  padding:10px 16px;border-radius:12px;font-size:.66rem;max-width:calc(100vw - 32px);transition:transform .3s;z-index:30;text-align:center}
-.toast.show{transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,calc(100% + 60px + env(safe-area-inset-bottom)));background:var(--ink);color:var(--bg);
+  padding:10px 16px;border-radius:12px;font-size:.66rem;max-width:calc(100vw - 32px);transition:transform .3s,opacity .3s,visibility .3s;z-index:30;text-align:center;
+  opacity:0;visibility:hidden;pointer-events:none}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
 /* ---------- 网页 app ---------- */
 .only-app{display:none}
 body.standalone .only-app{display:grid}
