@@ -70,6 +70,11 @@ a{color:inherit}
   .wrap{grid-template-columns:minmax(400px,470px) 1fr;gap:48px;padding-top:36px;align-items:start}
   .player-col{position:sticky;top:90px}
 }
+.tl-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tl-head .sec-title{margin:0}
+.clear-btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);font-size:.62rem;color:var(--ink2)}
+.clear-btn:active{background:var(--line)}
+.tl-head+.tracks{margin-top:10px}
 .sec-title{display:flex;align-items:baseline;gap:10px;font-size:.92rem;font-weight:700;margin:4px 0 12px}
 .sec-title span{font-family:var(--mono);font-size:.6rem;letter-spacing:.16em;color:var(--ink2);font-weight:600}
 
@@ -358,7 +363,8 @@ body.standalone .only-app{display:grid}
     <div class="wall" id="wall"></div>
 
     <div class="panel">
-      <h2 class="sec-title">这盘磁带 <span>TRACKLIST</span></h2>
+      <div class="tl-head"><h2 class="sec-title">这盘磁带 <span>TRACKLIST</span></h2>
+        <button class="clear-btn" id="clearBtn" hidden>清空</button></div>
       <ol class="tracks" id="tracks"><li class="empty">还没开始播放。听到喜欢的歌，可以点右边 ↗ 去原网页收藏。</li></ol>
     </div>
 
@@ -884,7 +890,8 @@ function mix(){
 // ---------- tracklist ----------
 function renderTracks(){
   const ol = $('#tracks');
-  if(!st.history.length){ return; }
+  $('#clearBtn').hidden = st.history.length < 2;
+  if(!st.history.length){ ol.innerHTML = '<li class="empty">还没开始播放。听到喜欢的歌，可以点右边 ↗ 去原网页收藏。</li>'; return; }
   ol.innerHTML = st.history.map((t,i)=>`
     <li class="${i===st.idx?'now':''}">
       <span class="no">${String(i+1).padStart(2,'0')}</span>
@@ -898,6 +905,14 @@ function renderTracks(){
   const now = ol.querySelector('.now');
   if(now && window.matchMedia('(min-width:960px)').matches) now.scrollIntoView({block:'nearest'});
 }
+
+// 清空播放列表：只清掉记录，正在播的那首留着；不影响"听过的歌"防重复记忆
+$('#clearBtn').addEventListener('click', ()=>{
+  st.history = st.cur ? [st.cur] : [];
+  st.idx = st.history.length - 1;
+  renderTracks();
+  toast('播放列表已清空');
+});
 
 // ---------- lock screen / headphones ----------
 function media(t){
