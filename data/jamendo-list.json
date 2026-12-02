@@ -1,5 +1,5 @@
 {
-  "v": "2026-12-02g",
+  "v": "2026-12-02h",
   "note": "Jamendo 曲目清单（大陆备用路线）。每首：[编号, 歌名, 作者, 授权, 秒数]",
   "genres": {
     "lofi": [
@@ -552,7 +552,13 @@
       [1563927, "relaxed sad trip hop", "Evgeny Teilor", "by-nc-sa 3.0", 184],
       [386551, "M.ArtFusion - Relaxing", "M.ArtFusion", "by-nc-sa 3.0", 322],
       [533193, "Relaxing Music", "Nébur Maik", "by-nc-nd 3.0", 491],
-      [1153925, "Relax del Viento - CumbiAP", "CumbiAp", "by-nc-sa 3.0", 248]
+      [1153925, "Relax del Viento - CumbiAP", "CumbiAp", "by-nc-sa 3.0", 248],
+      [1367751, "Distill", "Blue Dot Sessions", "by-nc 3.0", 137],
+      [1367752, "Begrudge", "Blue Dot Sessions", "by-nc 3.0", 145],
+      [1367753, "In Other Times", "Blue Dot Sessions", "by-nc 3.0", 218],
+      [1367754, "Scratcher", "Blue Dot Sessions", "by-nc 3.0", 185],
+      [1367755, "Entrap", "Blue Dot Sessions", "by-nc 3.0", 147],
+      [1367756, "Stale Case", "Blue Dot Sessions", "by-nc 3.0", 154]
     ],
     "electronic": [
       [247651, "Electronic Noise Controller - Pneuma", "Arena Of Electronic Music", "by-nc-nd 3.0", 216],
@@ -2175,7 +2181,29 @@
       [1001525, "The First Thing About Me", "Brad Sucks", "by-nc-sa 3.0", 196],
       [1001526, "Thanks for the Add", "Brad Sucks", "by-nc-sa 3.0", 220],
       [1001527, "Fluoride", "Brad Sucks", "by-nc-sa 3.0", 222],
-      [1001528, "Just in a Phase", "Brad Sucks", "by-nc-sa 3.0", 218]
+      [1001528, "Just in a Phase", "Brad Sucks", "by-nc-sa 3.0", 218],
+      [210906, "You're not Going Anywhere", "Brad Sucks", "by-sa 3.0", 218],
+      [210907, "Dropping out of School", "Brad Sucks", "by-sa 3.0", 223],
+      [210908, "Certain Death", "Brad Sucks", "by-sa 3.0", 229],
+      [210909, "Fake It", "Brad Sucks", "by-sa 3.0", 214],
+      [210910, "Bad Sign", "Brad Sucks", "by-sa 3.0", 232],
+      [210911, "There's Something Wrong", "Brad Sucks", "by-sa 3.0", 208],
+      [210912, "Gasoline", "Brad Sucks", "by-sa 3.0", 237],
+      [210913, "Total Breakdown", "Brad Sucks", "by-sa 3.0", 138],
+      [210914, "Understood by Your Dad", "Brad Sucks", "by-sa 3.0", 170],
+      [210915, "Out of It", "Brad Sucks", "by-sa 3.0", 219],
+      [30058, "Making Me Nervous", "Brad Sucks", "by-nc-sa 2.5", 159],
+      [30059, "Look and Feel Years Younger", "Brad Sucks", "by-nc-sa 2.5", 280],
+      [30060, "Fixing My Brain", "Brad Sucks", "by-nc-sa 2.5", 239],
+      [30061, "Bad Attraction", "Brad Sucks", "by-nc-sa 2.5", 195],
+      [30062, "Sick as a Dog", "Brad Sucks", "by-nc-sa 2.5", 196],
+      [30063, "Borderline", "Brad Sucks", "by-nc-sa 2.5", 196],
+      [30064, "I Think I Started a Trend", "Brad Sucks", "by-nc-sa 2.5", 186],
+      [30065, "Never Get Out", "Brad Sucks", "by-nc-sa 2.5", 127],
+      [30066, "Overreacting", "Brad Sucks", "by-nc-sa 2.5", 214],
+      [30067, "Dirtbag", "Brad Sucks", "by-nc-sa 2.5", 232],
+      [30068, "Time to Take out the Trash", "Brad Sucks", "by-nc-sa 2.5", 171],
+      [30069, "Work out Fine", "Brad Sucks", "by-nc-sa 2.5", 252]
     ],
     "hiphop": [
       [1398992, "Slim Shady | Eminem Type Beat - Hip Hop Rap Instrumental (prod. Eddie TheFoxold)", "Eddie TheFoxold", "by-nc-sa 3.0", 217],
