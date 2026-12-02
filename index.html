@@ -401,6 +401,8 @@ const GENRES = [
   {id:'jazz', zh:'爵士', en:'JAZZ', qs:['jazz','smooth jazz','swing','jazz piano'], sl:'#2E3A59', dc:'#1b1b1b', lb:'#F2C230', art:'sax'},
   {id:'bossa', zh:'波萨诺瓦', en:'BOSSA NOVA', qs:['bossa nova','bossa','samba jazz','brazilian jazz'], sl:'#F1D9AE', dc:'#3EC1D3', lb:'#F7F2EA', art:'palm'},
   {id:'chill', zh:'轻松', en:'CHILL', qs:['chill','chillout','downtempo','relaxing'], sl:'#A9CBEF', dc:'#3EC1D3', lb:'#F3B6C8', art:'cloud'},
+  {id:'pop', zh:'流行', en:'POP', qs:['pop','indie pop','pop rock','dance pop'], sl:'#FFB3C7', dc:'#E8483B', lb:'#FFF3D6', art:'mic'},
+  {id:'citypop', zh:'城市流行', en:'CITY POP', qs:['city pop','80s pop','japanese city pop','funk pop'], sl:'#1E2A5A', dc:'#F7A8C8', lb:'#FFD15C', art:'city'},
   {id:'electronic', zh:'电子', en:'ELECTRO', qs:['electronic','house','techno','electro'], sl:'#3EC1D3', dc:'#1d2b4f', lb:'#F08A2E', art:'wave'},
   {id:'synthwave', zh:'合成器浪潮', en:'SYNTHWAVE', qs:['synthwave','retrowave','80s synth','synthpop'], sl:'#2B1846', dc:'#FF4FA3', lb:'#2B1846', art:'sunset'},
   {id:'chiptune', zh:'8-bit', en:'CHIPTUNE', qs:['chiptune','8-bit','8bit','video game music'], sl:'#7BC67E', dc:'#24211D', lb:'#E8483B', art:'pad'},
@@ -436,6 +438,8 @@ const ART = {
   cloud:['................','................','................','......####......','....#######.....','...#########....','.#############..','################','################','.##############.','................','...o....o....o..','..o....o....o...','.o....o....o....','................','................'],
 };
 Object.assign(ART, {
+  mic:['................','......####......','.....#oooo#.....','.....#o##o#.....','.....#oooo#.....','.....#o##o#.....','.....#oooo#.....','......####......','....#......#....','.....#....#.....','......####......','.......##.......','.......##.......','.....######.....','................','................'],
+  city:['................','............oo..','...........oooo.','............oo..','................','..##............','..##....###.....','..##.##.###.....','..##.##.###.##..','#.##.##.###.##.#','################','#o#o##o#o##o#o##','################','oooooooooooooooo','................','................'],
   search:['................','...######.......','..#......#......','.#..oooo..#.....','.#.o....o.#.....','.#.....o..#.....','.#....o...#.....','.#........#.....','..#...o..#......','...######.......','........###.....','.........###....','..........###...','...........###..','................','................'],
   palm:['................','....###..###....','..##...##...##..','.#.....##.....#.','.......##.......','........#.......','........#.......','.......##.......','.......#........','.......#........','......##........','......#.........','oooooooooooooooo','oo..oo..oo..oo..','oooooooooooooooo','................'],
   sunset:['................','................','......oooo......','....oooooooo....','...oooooooooo...','...oooooooooo...','................','...oooooooooo...','....oooooooo....','................','################','..#...#..#...#..','################','.#....#..#....#.','################','#.....#..#.....#'],
@@ -447,6 +451,7 @@ Object.assign(ART, {
   disco:['.......#........','.......#........','.....######.....','....#o#o#o#o....','...#o#o#o#o#o...','...o#o#o#o#o#...','...#o#o#o#o#o...','...o#o#o#o#o#...','....o#o#o#o#....','.....######.....','................','.o..........o...','................','...o......o.....','................','................'],
 });
 const ART_COLORS = {
+  mic:['#24211D','#C9CDD6'], city:['#F7A8C8','#FFD15C'],
   search:['#24211D','#E8483B'], palm:['#2F6B3A','#3EC1D3'], sunset:['#FF4FA3','#FFB547'], pad:['#24211D','#E8483B'],
   lotus:['#F3B6C8','#7FB59A'], guitar:['#3a2a1d','#D9935A'], clap:['#24211D','#F7F2EA'], note:['#F2EEE6','#8FB8E8'], disco:['#C9CDD6','#FFE3F1'],
   dice:['#24211D','#E8483B'], moon:['#FFF6D9','#ffffff'], sax:['#F2C230','#F7F2EA'], wave:['#1d2b4f','#ffffff'],
@@ -710,10 +715,14 @@ function fromRow(row, gid){
     source:'jamendo · 清单', duration:sec, genre:gid };
 }
 const listPools = {};
+const listMissWarned = {};
 async function nextFromList(){
   const L = await loadList();
   let gid = st.genre;
-  if(gid==='random' || gid==='custom' || !L[gid]){ const ids = Object.keys(L); gid = ids[rnd(0, ids.length-1)]; }
+  if(gid!=='random' && gid!=='custom' && !(L[gid] && L[gid].length) && !listMissWarned[gid]){
+    listMissWarned[gid] = true; toast('备用清单里还没有「'+byId(gid).zh+'」，先随机播别的风格');
+  }
+  if(gid==='random' || gid==='custom' || !(L[gid] && L[gid].length)){ const ids = Object.keys(L).filter(k=>L[k].length); gid = ids[rnd(0, ids.length-1)]; }
   let pool = listPools[gid];
   if(!pool || !pool.length){
     const rows = L[gid] || [];
