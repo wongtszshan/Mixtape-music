@@ -1,5 +1,5 @@
 {
-  "v": "2026-12-02k",
+  "v": "2026-12-02l",
   "note": "Jamendo 曲目清单（大陆备用路线）。每首：[编号, 歌名, 作者, 授权, 秒数]",
   "genres": {
     "lofi": [
@@ -742,7 +742,8 @@
       [7834, "Trans Breizh Techno (trance mix)", "Mac Lomig", "by-nc-sa 2.5", 384],
       [296937, "Try to move heaven and earth (Techno rmx) (142 bpm)", "Prana Yama", "by-nc-sa 2.0", 305],
       [986245, "UndErgrOUnd tEchnO - jApAnEsqUE tEchnIqUE - TEchno Wizard t__hiroto", "UndErgrOUnd tEchnO - rOAchEs pItchEs - Techno Wizard t__hiroto", "by-nc-nd 2.1", 234],
-      [986237, "UndErgrOUnd tEchnO - psychIc sIck pAnIc - TEchno Wizard t__hiroto", "UndErgrOUnd tEchnO - rOAchEs pItchEs - Techno Wizard t__hiroto", "by-nc-nd 2.1", 309]
+      [986237, "UndErgrOUnd tEchnO - psychIc sIck pAnIc - TEchno Wizard t__hiroto", "UndErgrOUnd tEchnO - rOAchEs pItchEs - Techno Wizard t__hiroto", "by-nc-nd 2.1", 309],
+      [1963129, "Don't Stop", "Abydos Music", "by-nc-nd 3.0", 178]
     ],
     "synthwave": [
       [1121470, "Can You Kiss Me First (Synthwave Cover)", "Herr Doktor", "by-nc-sa 3.0", 224],
@@ -1170,7 +1171,10 @@
       [784123, "Spring of Healing", "Tizmax", "by-nc-sa 3.0", 108],
       [1299303, "healing 2016", "Bernado", "by-nc-nd 3.0", 276],
       [1420944, "Rain (Healing)", "Sergey Kovchik", "by-nc-nd 3.0", 216],
-      [1043270, "Head Over Heals", "Jarek Laaser", "by-sa 3.0", 210]
+      [1043270, "Head Over Heals", "Jarek Laaser", "by-sa 3.0", 210],
+      [1873613, "Airy Morning (Meditative Relaxing)", "Ashot_Danielyan_Composer", "by-nc-nd 3.0", 532],
+      [1873716, "Sunshine In Bali (Meditative Relaxing)", "Ashot_Danielyan_Composer", "by-nc-nd 3.0", 448],
+      [2280396, "Meditation Of Bliss", "Ashot_Danielyan_Composer", "by-nc-nd 3.0", 353]
     ],
     "piano": [
       [923463, "Old Movie Ragtime Piano", "Akashic Records", "by-nc-nd 3.0", 72],
@@ -1333,7 +1337,10 @@
       [1885164, "The Loss", "Evgenia Kostitsyna", "by-nc-nd 3.0", 139],
       [1885165, "Acceptance", "Evgenia Kostitsyna", "by-nc-nd 3.0", 186],
       [1885166, "Turning point", "Evgenia Kostitsyna", "by-nc-nd 3.0", 114],
-      [1885167, "Leafing pages of life", "Evgenia Kostitsyna", "by-nc-nd 3.0", 89]
+      [1885167, "Leafing pages of life", "Evgenia Kostitsyna", "by-nc-nd 3.0", 89],
+      [2124079, "Thoughtful Melancholic Calm Ambient Piano (Sleep Well Diana)", "Ashot_Danielyan_Composer", "by-nc-nd 3.0", 434],
+      [2059955, "Piano Ballad", "Abydos Music", "by-nc-nd 3.0", 243],
+      [1777583, "Be My Sunshine (Piano Solo)", "Ashot_Danielyan_Composer", "by-nc-nd 3.0", 187]
     ],
     "guitar": [
       [1852675, "Sonata in E Minor for Acoustic Guitar", "José Negrin", "by-nc-nd 3.0", 102],
@@ -1564,7 +1571,13 @@
       [726229, "Hardcore Scm '10 - String Quartet 2 Variation", "Hardcore Scm", "by-sa 3.0", 267],
       [998603, "Hardcore Scm '12 - String Quartet 3 [classical]", "Hardcore Scm", "by 3.0", 234],
       [1242818, "Prasepe for String Quartet, Op 205", "Edward Schaffer", "by-nc-nd 3.0", 286],
-      [1607008, "String Quartet - Only a dozen Godz", "Rattic", "by-nc-nd 3.0", 131]
+      [1607008, "String Quartet - Only a dozen Godz", "Rattic", "by-nc-nd 3.0", 131],
+      [1891847, "Claude Debussy Arabesque 1", "Abydos Music", "by-nc-nd 3.0", 221],
+      [1892201, "Ballade (Claude Debussy)", "Abydos Music", "by-nc-nd 3.0", 388],
+      [1900202, "The Little Shepherd (Claude Debussy)", "Abydos Music", "by-nc-nd 3.0", 185],
+      [1892528, "Estampes Pagodes (Claude Debussy)", "Abydos Music", "by-nc-nd 3.0", 309],
+      [1999068, "Vivaldi - Winter Allegro non molto - The Four Seasons", "Abydos Music", "by-nc-nd 3.0", 210],
+      [1893273, "Gardens in the Rain (Claude Debussy)", "Abydos Music", "by-nc-nd 3.0", 212]
     ],
     "cinematic": [
       [1875141, "Inspiring Cinematic Piano (Version 1)", "makesound", "by-nc-nd 3.0", 96],
@@ -1665,7 +1678,12 @@
       [1262523, "Les terres du Yin et du Yang", "Komiku", "by 3.0", 107],
       [1262524, "Sceptilinost", "Komiku", "by 3.0", 197],
       [1262525, "Utopia", "Komiku", "by 3.0", 245],
-      [1262526, "The Storm and the Adventure", "Komiku", "by 3.0", 189]
+      [1262526, "The Storm and the Adventure", "Komiku", "by 3.0", 189],
+      [1777438, "Sabotage", "Ashot_Danielyan_Composer", "by-nc-nd 3.0", 138],
+      [1776950, "The Last Tears", "Ashot_Danielyan_Composer", "by-nc-nd 3.0", 153],
+      [1777402, "Rainy Night", "Ashot_Danielyan_Composer", "by-nc-nd 3.0", 141],
+      [1777484, "A Deserted Air", "Ashot_Danielyan_Composer", "by-nc-nd 3.0", 133],
+      [1777432, "Deep Introspection", "Ashot_Danielyan_Composer", "by-nc-nd 3.0", 161]
     ],
     "folk": [
       [1245182, "Brighter Folk", "Ton in Ton", "by 3.0", 308],
@@ -2377,7 +2395,8 @@
       [555866, "Hip hop", "Anonymes Citoyens", "by-nc-nd 3.0", 292],
       [993410, "Hip Hop", "Francho", "by-sa 3.0", 192],
       [408298, "hip hop sp6fik reaon arcore(sp6fik)", "Sp6Fik", "by-sa 2.0", 336],
-      [1903456, "Urban Instrumental Hip Hop", "AVANT-BEATS", "by-nc-nd 3.0", 77]
+      [1903456, "Urban Instrumental Hip Hop", "AVANT-BEATS", "by-nc-nd 3.0", 77],
+      [1843204, "Bittersweet Trap - Instrumental edit", "Abydos Music", "by-nc-nd 3.0", 171]
     ],
     "world": [
       [385138, "Latin Rhythm", "Sunsearcher", "by-sa 3.0", 155],
@@ -2522,7 +2541,8 @@
       [867664, "Hitman's Lovesong", "The Freak Fandango Orchestra", "by-nc 3.0", 196],
       [867665, "At the beginning", "The Freak Fandango Orchestra", "by-nc 3.0", 208],
       [867666, "Late as usual", "The Freak Fandango Orchestra", "by-nc 3.0", 216],
-      [2232807, "Viva Mexico - Full Length", "pinegroove", "by-nc-nd 3.0", 168]
+      [2232807, "Viva Mexico - Full Length", "pinegroove", "by-nc-nd 3.0", 168],
+      [2059720, "Peruvian Train", "Abydos Music", "by-nc-nd 3.0", 148]
     ],
     "pop": [
       [1329929, "Happy Go Lucky", "Scott Holmes", "by-nc 3.0", 118],
