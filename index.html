@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="description" content="按风格随机播放的复古像素 Mixtape 播放器，音乐来自 Openverse 的开放授权曲库。">
+<meta name="description" content="按风格随机播放的复古像素 Mixtape 播放器，音乐来自 Jamendo 的开放授权曲库。">
 <title>MIXTAPE · 今天不点歌</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
 <style>
@@ -363,7 +363,7 @@ body.standalone .only-app{display:grid}
             <svg width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h5v1H3v4H1V4h1zM6 1h1v4H5V4h1z"/></svg>
             <span class="chip inv" id="lcdGenre">SHUFFLE</span>
             <span class="chip" id="lcdMode">1:00</span>
-            <span class="chip" id="lcdRoute" title="ONLINE＝在线曲库（Openverse），LIST＝备用清单">ONLINE</span>
+            <span class="chip" id="lcdRoute" title="ONLINE＝在线曲库（Jamendo），LIST＝备用清单">ONLINE</span>
             <span class="spacer"></span>
             <div class="eq" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>
             <div class="batt" aria-hidden="true"><b></b><b></b><b></b></div>
@@ -425,9 +425,9 @@ body.standalone .only-app{display:grid}
 
     <details class="about">
       <summary>音乐从哪里来？</summary>
-      <p>所有歌曲都来自 <a href="https://openverse.org/" target="_blank" rel="noopener">Openverse ↗</a>：一个收录开放授权（Creative Commons 等）作品的搜索引擎，不用注册就能调用。歌曲本身大多来自 Jamendo、ccMixter、Wikimedia Commons 等平台。</p>
+      <p>所有歌曲都来自 <a href="https://www.jamendo.com/" target="_blank" rel="noopener">Jamendo ↗</a>：独立音乐人用开放授权（Creative Commons）发布音乐的平台。在线时按风格实时搜歌，只挑 1 分钟以上的歌，轮流从历史热门、最近一个月热门和最新上传里抽，曲库会随时间更新；连不上或搜不到时，自动改用一份预先挑好的备用清单（屏幕上显示 LIST）。</p>
       <p>每首歌都标了作者和授权，点 ↗ 能看到原始页面。免费接口每天有次数限制，播放器会把搜到的歌缓存一天，尽量少请求。</p>
-      <p>为了少重复：每个风格配了好几个搜索词，每次随机挑一个词、随机翻一页；听过的歌会记在这台设备上（最多 4000 首），下次打开也会先跳过，一个风格真的听完一轮才会重播。</p>
+      <p>为了少重复：每个风格配了一到几个标签，每次随机挑一个标签、随机翻一页；听过的歌会记在这台设备上（最多 4000 首），下次打开也会先跳过，一个风格真的听完一轮才会重播。</p>
       <p>“片段”模式会跳过前奏，从歌曲约四分之一处开始播。“淡入淡出”会让前后两首重叠约 6 秒，前一首渐弱、后一首渐强；iPhone / iPad 的网页不允许调音量，所以在那上面会变成直接切换。</p>
     </details>
   </section>
@@ -443,35 +443,47 @@ body.standalone .only-app{display:grid}
 <script>
 (() => {
 'use strict';
-const API = 'https://api.openverse.org/v1/audio/';
+// const API = 'https://api.openverse.org/v1/audio/';   // Openverse（大陆打不开，2026-12 停用，代码保留在下面的注释里）
+const JAM_API = 'https://api.jamendo.com/v3.0/tracks/';
+const JAM_ID = 'aa8431bb';    // Jamendo 开发者 Client ID（只读公开曲目，可以放在网页里；Client Secret 不能放）
+const JAM_PAGE = 30;          // 每次向 Jamendo 要 30 首
+const MIN_SEC = 60;           // 短于 60 秒的不要（多半是广告短曲、片头片尾）
+const MAX_SEC = 900;          // 长于 15 分钟的也不要
+// 按风格找歌时随机用一种排序，让曲库会流动：历史热门 50%、最近一个月热门 30%、最新上传 20%
+const JAM_ORDERS = [['popularity_total',50], ['popularity_month',30], ['releasedate_desc',20]];
+function pickOrder(){
+  let n = Math.random() * JAM_ORDERS.reduce((a,o)=>a+o[1], 0);
+  for(const [o,w] of JAM_ORDERS){ if((n -= w) < 0) return o; }
+  return JAM_ORDERS[0][0];
+}
 const CACHE_HOURS = 24;
-const NET_TIMEOUT = 5000;   // 5 秒连不上 Openverse 就改走清单
+const NET_TIMEOUT = 5000;   // 5 秒连不上在线曲库就改走清单
 const FADE = 3;
 
 // 每张唱片：封套颜色 + 唱片颜色 + 标签颜色 + 像素封面图案
 const GENRES = [
   {id:'random', zh:'随机', en:'SHUFFLE', sl:'#F7F2EA', dc:null, lb:'#E8483B', art:'dice'},
   {id:'custom', zh:'自定义', en:'CUSTOM', sl:'#EDE6DA', dc:'#2b2b2b', lb:'#F2C230', art:'search'},
-  {id:'lofi', zh:'低保真', en:'LO-FI', qs:['lofi','lo-fi','lofi hip hop','chillhop'], sl:'#F3B6C8', dc:'#B9A6E0', lb:'#FFE3A3', art:'moon'},
-  {id:'jazz', zh:'爵士', en:'JAZZ', qs:['jazz','smooth jazz','swing','jazz piano'], sl:'#2E3A59', dc:'#1b1b1b', lb:'#F2C230', art:'sax'},
-  {id:'bossa', zh:'波萨诺瓦', en:'BOSSA NOVA', qs:['bossa nova','bossa','samba jazz','brazilian jazz'], sl:'#F1D9AE', dc:'#3EC1D3', lb:'#F7F2EA', art:'palm'},
-  {id:'chill', zh:'轻松', en:'CHILL', qs:['chill','chillout','downtempo','relaxing'], sl:'#A9CBEF', dc:'#3EC1D3', lb:'#F3B6C8', art:'cloud'},
-  {id:'pop', zh:'流行', en:'POP', qs:['pop','indie pop','pop rock','dance pop'], sl:'#FFB3C7', dc:'#E8483B', lb:'#FFF3D6', art:'mic'},
-  {id:'electronic', zh:'电子', en:'ELECTRO', qs:['electronic','house','techno','electro'], sl:'#3EC1D3', dc:'#1d2b4f', lb:'#F08A2E', art:'wave'},
-  {id:'synthwave', zh:'合成器浪潮', en:'SYNTHWAVE', qs:['synthwave','retrowave','80s synth','synthpop'], sl:'#2B1846', dc:'#FF4FA3', lb:'#2B1846', art:'sunset'},
-  {id:'chiptune', zh:'8-bit', en:'CHIPTUNE', qs:['chiptune','8-bit','8bit','video game music'], sl:'#7BC67E', dc:'#24211D', lb:'#E8483B', art:'pad'},
-  {id:'ambient', zh:'氛围', en:'AMBIENT', qs:['ambient','atmospheric','drone','space ambient'], sl:'#C9D8C5', dc:'#9ED0C8', lb:'#F7F2EA', art:'hills'},
-  {id:'meditation', zh:'冥想', en:'MEDITATE', qs:['meditation','relaxation','healing','sleep music'], sl:'#2B3B3A', dc:'#7FB59A', lb:'#F3B6C8', art:'lotus'},
-  {id:'piano', zh:'钢琴', en:'PIANO', qs:['piano','solo piano','piano instrumental'], sl:'#F2EEE6', dc:'#222', lb:'#E8483B', art:'keys'},
-  {id:'guitar', zh:'木吉他', en:'GUITAR', qs:['acoustic guitar','fingerstyle','guitar instrumental'], sl:'#EFE2C8', dc:'#8A5A35', lb:'#F2EEE6', art:'guitar'},
-  {id:'classical', zh:'古典', en:'CLASSIC', qs:['classical','orchestral','string quartet','baroque'], sl:'#8C5A3C', dc:'#5b2a1f', lb:'#EBDDBF', art:'column'},
-  {id:'cinematic', zh:'电影感', en:'CINEMATIC', qs:['cinematic','epic orchestral','soundtrack','trailer music'], sl:'#D9A441', dc:'#1b1b1b', lb:'#F7F2EA', art:'clap'},
-  {id:'folk', zh:'民谣', en:'FOLK', qs:['folk','acoustic folk','singer songwriter','indie folk'], sl:'#9DB36B', dc:'#6E4B2E', lb:'#F2C230', art:'tree'},
-  {id:'blues', zh:'蓝调', en:'BLUES', qs:['blues','blues rock','delta blues','slow blues'], sl:'#1F3D73', dc:'#3B7DD8', lb:'#F2EEE6', art:'note'},
-  {id:'funk', zh:'放克·灵魂', en:'FUNK·SOUL', qs:['funk','soul','groove','r&b'], sl:'#5B2A86', dc:'#F08A2E', lb:'#FFE3F1', art:'disco'},
-  {id:'rock', zh:'摇滚', en:'ROCK', qs:['rock','indie rock','alternative rock','guitar rock'], sl:'#E8483B', dc:'#C9302C', lb:'#2a5ca3', art:'bolt'},
-  {id:'hiphop', zh:'嘻哈', en:'HIP-HOP', qs:['hip hop','rap beat','boom bap','instrumental hip hop'], sl:'#F2C230', dc:'#3B7DD8', lb:'#F2EEE6', art:'boombox'},
-  {id:'world', zh:'世界', en:'WORLD', qs:['latin','afrobeat','reggae','flamenco','world music'], sl:'#F08A2E', dc:'#3BA55C', lb:'#F7F2EA', art:'sun'},
+  {id:'lofi', zh:'低保真', en:'LO-FI', qs:['lofi','lo-fi','lofi hip hop','chillhop'], tags:['lofi','chillhop'], sl:'#F3B6C8', dc:'#B9A6E0', lb:'#FFE3A3', art:'moon'},
+  {id:'jazz', zh:'爵士', en:'JAZZ', qs:['jazz','smooth jazz','swing','jazz piano'], tags:['jazz','swing','lounge'], sl:'#2E3A59', dc:'#1b1b1b', lb:'#F2C230', art:'sax'},
+  {id:'bossa', zh:'波萨诺瓦', en:'BOSSA NOVA', qs:['bossa nova','bossa','samba jazz','brazilian jazz'], tags:['bossanova'], sl:'#F1D9AE', dc:'#3EC1D3', lb:'#F7F2EA', art:'palm'},
+  {id:'chill', zh:'轻松', en:'CHILL', qs:['chill','chillout','downtempo','relaxing'], tags:['chillout','downtempo','lounge'], sl:'#A9CBEF', dc:'#3EC1D3', lb:'#F3B6C8', art:'cloud'},
+  {id:'pop', zh:'流行', en:'POP', qs:['pop','indie pop','pop rock','dance pop'], tags:['pop'], sl:'#FFB3C7', dc:'#E8483B', lb:'#FFF3D6', art:'mic'},
+  {id:'electronic', zh:'电子', en:'ELECTRO', qs:['electronic','house','techno','electro'], tags:['electronic','house'], sl:'#3EC1D3', dc:'#1d2b4f', lb:'#F08A2E', art:'wave'},
+  {id:'synthwave', zh:'合成器浪潮', en:'SYNTHWAVE', qs:['synthwave','retrowave','80s synth','synthpop'], tags:['synthwave'], sl:'#2B1846', dc:'#FF4FA3', lb:'#2B1846', art:'sunset'},
+  {id:'chiptune', zh:'8-bit', en:'CHIPTUNE', qs:['chiptune','8-bit','8bit','video game music'], tags:['chiptune','videogame'], sl:'#7BC67E', dc:'#24211D', lb:'#E8483B', art:'pad'},
+  {id:'ambient', zh:'氛围', en:'AMBIENT', qs:['ambient','atmospheric','drone','space ambient'], tags:['ambient'], sl:'#C9D8C5', dc:'#9ED0C8', lb:'#F7F2EA', art:'hills'},
+  {id:'meditation', zh:'冥想', en:'MEDITATE', qs:['meditation','relaxation','healing','sleep music'], tags:['meditation','relaxation','newage'], sl:'#2B3B3A', dc:'#7FB59A', lb:'#F3B6C8', art:'lotus'},
+  {id:'piano', zh:'钢琴', en:'PIANO', qs:['piano','solo piano','piano instrumental'], tags:['piano'], sl:'#F2EEE6', dc:'#222', lb:'#E8483B', art:'keys'},
+  {id:'guitar', zh:'木吉他', en:'GUITAR', qs:['acoustic guitar','fingerstyle','guitar instrumental'], tags:['acousticguitar'], sl:'#EFE2C8', dc:'#8A5A35', lb:'#F2EEE6', art:'guitar'},
+  {id:'classical', zh:'古典', en:'CLASSIC', qs:['classical','orchestral','string quartet','baroque'], tags:['classical','orchestral'], sl:'#8C5A3C', dc:'#5b2a1f', lb:'#EBDDBF', art:'column'},
+  {id:'cinematic', zh:'电影感', en:'CINEMATIC', qs:['cinematic','epic orchestral','soundtrack','trailer music'], tags:['filmscore','cinematic'], sl:'#D9A441', dc:'#1b1b1b', lb:'#F7F2EA', art:'clap'},
+  {id:'folk', zh:'民谣', en:'FOLK', qs:['folk','acoustic folk','singer songwriter','indie folk'], tags:['folk','singersongwriter'], sl:'#9DB36B', dc:'#6E4B2E', lb:'#F2C230', art:'tree'},
+  {id:'blues', zh:'蓝调', en:'BLUES', qs:['blues','blues rock','delta blues','slow blues'], tags:['blues'], sl:'#1F3D73', dc:'#3B7DD8', lb:'#F2EEE6', art:'note'},
+  {id:'funk', zh:'放克·灵魂', en:'FUNK·SOUL', qs:['funk','soul','groove','r&b'], tags:['funk','soul','rnb'], sl:'#5B2A86', dc:'#F08A2E', lb:'#FFE3F1', art:'disco'},
+  {id:'rock', zh:'摇滚', en:'ROCK', qs:['rock','indie rock','alternative rock','guitar rock'], tags:['rock'], sl:'#E8483B', dc:'#C9302C', lb:'#2a5ca3', art:'bolt'},
+  {id:'hiphop', zh:'嘻哈', en:'HIP-HOP', qs:['hip hop','rap beat','boom bap','instrumental hip hop'], tags:['hiphop'], sl:'#F2C230', dc:'#3B7DD8', lb:'#F2EEE6', art:'boombox'},
+  {id:'world', zh:'世界', en:'WORLD', qs:['latin','afrobeat','reggae','flamenco','world music'], tags:['world','latin','reggae'], sl:'#F08A2E', dc:'#3BA55C', lb:'#F7F2EA', art:'sun'},
 ];
 const byId = id => GENRES.find(g => g.id === id);
 const REAL = GENRES.filter(g => g.qs);   // “随机”会从这些里抽
@@ -657,6 +669,8 @@ function blip(){
   });
 }
 
+/* ---------- Openverse（停用，保留备查）----------
+   想换回来：把这段注释打开，把上面的 API 常量取消注释，再把下面 Jamendo 那段的 fetchPage 和 keywordsOf 换回用 qs。
 // ---------- Openverse ----------
 const MIME = {mp3:'audio/mpeg',mpeg:'audio/mpeg',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/ogg',flac:'audio/flac',wav:'audio/wav',m4a:'audio/mp4',aac:'audio/aac'};
 function playable(x){
@@ -691,6 +705,47 @@ async function fetchPage(q, page, gid){
   store.set('pc-'+q, d.pageCount);
   return d;
 }
+---------- Openverse 结束 ---------- */
+
+// ---------- Jamendo（在线曲库）----------
+const JUNK = /\b(jingle|loop|sting|bumper|ident)\b|\b(short|radio|1 ?min(ute)?)\s*(edit|version|cut)\b/i;   // 广告短曲、剪辑版
+function jamLicense(u){
+  const m = (u||'').match(/licenses\/([a-z-]+)\/([\d.]+)/i);
+  if(m) return 'CC '+m[1].toUpperCase()+' '+m[2];
+  return /publicdomain|zero/i.test(u||'') ? 'CC0' : '';
+}
+function jamNorm(x, gid){
+  return { id:'j'+x.id, title:(x.name||'Untitled').trim(), artist:(x.artist_name||'Unknown').trim(),
+    url:`https://prod-1.storage.jamendo.com/?trackid=${x.id}&format=mp32`,
+    page:x.shareurl || ('https://www.jamendo.com/track/'+x.id), license:jamLicense(x.license_ccurl), licenseUrl:x.license_ccurl||'',
+    source:'jamendo', duration:+x.duration||0, cover:x.album_image||x.image||'', genre:gid };
+}
+// q 以 "tag:" 开头 = 按风格标签找（格式 tag:标签|排序）；否则 = 自定义关键词搜索
+async function fetchPage(q, page, gid){
+  const isTag = q.startsWith('tag:');
+  const [tag, order] = isTag ? q.slice(4).split('|') : [];
+  const url = JAM_API + '?client_id=' + JAM_ID + '&format=json&audioformat=mp32&fullcount=true'
+    + '&limit=' + JAM_PAGE + '&offset=' + (page-1)*JAM_PAGE
+    + '&durationbetween=' + MIN_SEC + '_' + MAX_SEC
+    + (isTag ? '&tags=' + encodeURIComponent(tag) + '&order=' + (order || 'popularity_total')
+             : '&search=' + encodeURIComponent(q) + '&order=relevance');
+  const key = 'c-j-'+q+'-'+page;
+  const c = store.get(key, null);
+  if(c && Date.now()-c.t < CACHE_HOURS*3600e3) return c.d;
+  const ctl = new AbortController(), tm = setTimeout(()=>ctl.abort(), NET_TIMEOUT);
+  let r, j;
+  try{ r = await fetch(url, {signal:ctl.signal}); j = await r.json(); }
+  catch(e){ throw Object.assign(new Error('offline'),{code:'net'}); }
+  finally{ clearTimeout(tm); }
+  if(r.status===429) throw Object.assign(new Error('rate'),{code:429});
+  if(!r.ok || !j.headers || j.headers.status!=='success') throw Object.assign(new Error('曲库暂时出错'),{code:'net'});
+  const total = Math.min(+j.headers.results_fullcount || 0, 12*JAM_PAGE);   // 每种排序只在前 360 首里翻
+  const results = (j.results||[]).filter(x=>x.id && +x.duration>=MIN_SEC && !JUNK.test(x.name||'')).map(x=>jamNorm(x,gid));
+  const d = {pageCount:Math.max(1, Math.ceil(total/JAM_PAGE)), results, raw:(j.results||[]).length};
+  if(d.raw) store.set(key, {t:Date.now(), d});   // 搜到 0 首不缓存，下次重新问
+  store.set('pc-j-'+q, d.pageCount);
+  return d;
+}
 // 曲库缓存会越积越多：只保留最近 60 页
 function pruneCache(){
   try{
@@ -700,16 +755,18 @@ function pruneCache(){
       .slice(0, keys.length-60).forEach(([k])=>localStorage.removeItem(k));
   }catch{}
 }
-const keywordsOf = g => g.id==='custom' ? (st.customQ ? [st.customQ] : []) : g.qs;
+const keywordsOf = g => g.id==='custom' ? (st.customQ ? [st.customQ] : []) : g.tags.map(t=>'tag:'+t);
 const seenPages = {};   // 本次打开已经翻过的页：q -> Set
 async function fillPool(g){
   const p = pools[g.id] ||= {items:[]};
   const qs = keywordsOf(g);
   if(!qs.length) throw Object.assign(new Error('请先输入关键词'),{code:'noq'});
   // 每次随机挑一个搜索词 + 随机一页；全是听过的就换一页再试
+  let gotAny = false;
   for(let attempt=0; attempt<5; attempt++){
-    const q = qs[rnd(0, qs.length-1)];
-    const max = Math.min(store.get('pc-'+q, 3), 12);
+    let q = qs[rnd(0, qs.length-1)];
+    if(q.startsWith('tag:')) q += '|' + pickOrder();   // 每次随机换一种排序
+    const max = Math.min(store.get('pc-j-'+q, 3), 12);
     const seen = seenPages[q] ||= new Set();
     if(seen.size >= max) seen.clear();
     let page = rnd(1, max), guard = 0;
@@ -718,10 +775,16 @@ async function fillPool(g){
     try{ d = await fetchPage(q, page, g.id); }
     catch(e){ if(e.code===429 || e.code==='net') throw e; if(page!==1){ try{ d = await fetchPage(q, 1, g.id); page = 1; }catch(e2){ if(e2.code===429 || e2.code==='net') throw e2; continue; } } else continue; }
     seen.add(page);
+    if(d.raw) gotAny = true;
     const have = new Set(p.items.map(i=>i.id));
     const fresh = d.results.filter(t=>!played.has(t.id) && !have.has(t.id));
     if(fresh.length){ p.items.push(...shuffle(fresh)); pruneCache(); return p; }
     p.last = d.results;
+  }
+  // 一首都没搜到：风格 = 曲库出了问题（改走清单）；自定义 = 这个词真的搜不到
+  if(!gotAny){
+    if(g.id==='custom') throw Object.assign(new Error('「'+st.customQ+'」搜不到歌，换个词试试'),{code:'none'});
+    throw Object.assign(new Error('empty'),{code:'empty'});
   }
   // 翻了几页全是听过的：这个风格差不多听完一轮了，允许重播
   const again = shuffle((p.last||[]).filter(t=>!p.items.some(i=>i.id===t.id)));
@@ -735,7 +798,7 @@ async function nextFromGenre(g){
   if(p.items.length < 3) fillPool(g).catch(()=>{});   // 后台补货
   return t;
 }
-// ---------- 两条路：ONLINE = Openverse 实时搜；LIST = 预先整理的 Jamendo 清单 ----------
+// ---------- 两条路：ONLINE = Jamendo 接口实时搜；LIST = 预先整理的 Jamendo 清单 ----------
 async function getNextTrack(){
   if(st.route === 'list') return nextFromList();
   try{
@@ -743,8 +806,8 @@ async function getNextTrack(){
     if(t) return t;
     throw new Error('empty');
   }catch(e){
-    if(e.code==='net' || e.code===429){            // 连不上 / 今天次数用完 → 改走清单
-      setRoute('list', e.code===429 ? '在线曲库今天次数用完，改用备用清单' : '连不上在线曲库，改用备用清单');
+    if(e.code==='net' || e.code===429 || e.code==='empty'){   // 连不上 / 次数用完 / 搜不到歌 → 改走清单
+      setRoute('list', e.code===429 ? '在线曲库次数用完，改用备用清单' : e.code==='empty' ? '在线曲库暂时搜不到歌，改用备用清单' : '连不上在线曲库，改用备用清单');
       return nextFromList();
     }
     throw e;
@@ -803,13 +866,14 @@ function setRoute(r, msg){
   if(changed && msg) toast(msg);
   if(r==='list') scheduleProbe();
 }
-// 走清单时，后台悄悄测一下 Openverse；通了就换回在线
+// 走清单时，后台悄悄测一下 Jamendo 接口；通了、而且真的搜得到歌，就换回在线
 let probeT = null;
 async function probeOnline(){
   const ctl = new AbortController(), tm = setTimeout(()=>ctl.abort(), NET_TIMEOUT);
   try{
-    const r = await fetch(API+'?q=music&category=music&page_size=1', {signal:ctl.signal});
-    if(r.ok) setRoute('online', '在线曲库连上了，换回在线搜索');
+    const r = await fetch(JAM_API+'?client_id='+JAM_ID+'&format=json&limit=1&tags=jazz&durationbetween='+MIN_SEC+'_'+MAX_SEC, {signal:ctl.signal});
+    const j = r.ok ? await r.json() : null;
+    if(j && j.headers && j.headers.status==='success' && (j.results||[]).length) setRoute('online', '在线曲库连上了，换回在线搜索');
   }catch{}
   finally{ clearTimeout(tm); }
 }
@@ -848,8 +912,9 @@ async function playNext(xf=0){
     st.busy = false; st.advancing = false;
     if(xf && !audio.paused) return;   // 交叉淡化时取歌失败：让当前这首继续放
     setPlayingUI(false);
+    if(e.code==='none'){ lcd('NO MATCH', '▸ 换个关键词试试'); toast(e.message); return; }
     if(e.code==='noq'){ lcd('NEED A WORD', '▸ 在下面输入一个关键词再播放'); $('#customQ').focus(); return; }
-    if(e.code===429){ lcd('LIMIT REACHED', '▸ 今天免费次数用完了，过一会儿再试'); toast('Openverse 免费接口暂时达到上限，稍后再试'); }
+    if(e.code===429){ lcd('LIMIT REACHED', '▸ 今天免费次数用完了，过一会儿再试'); toast('在线曲库暂时达到次数上限，稍后再试'); }
     else { lcd('NO SIGNAL', '▸ 没连上曲库，检查网络后再按一次'); toast('暂时没取到歌曲：'+(e.message||'网络错误')); }
   }
 }
