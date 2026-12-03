@@ -457,7 +457,6 @@ const GENRES = [
   {id:'bossa', zh:'波萨诺瓦', en:'BOSSA NOVA', qs:['bossa nova','bossa','samba jazz','brazilian jazz'], sl:'#F1D9AE', dc:'#3EC1D3', lb:'#F7F2EA', art:'palm'},
   {id:'chill', zh:'轻松', en:'CHILL', qs:['chill','chillout','downtempo','relaxing'], sl:'#A9CBEF', dc:'#3EC1D3', lb:'#F3B6C8', art:'cloud'},
   {id:'pop', zh:'流行', en:'POP', qs:['pop','indie pop','pop rock','dance pop'], sl:'#FFB3C7', dc:'#E8483B', lb:'#FFF3D6', art:'mic'},
-  {id:'citypop', zh:'城市流行', en:'CITY POP', qs:['city pop','80s pop','japanese city pop','funk pop'], sl:'#1E2A5A', dc:'#F7A8C8', lb:'#FFD15C', art:'city'},
   {id:'electronic', zh:'电子', en:'ELECTRO', qs:['electronic','house','techno','electro'], sl:'#3EC1D3', dc:'#1d2b4f', lb:'#F08A2E', art:'wave'},
   {id:'synthwave', zh:'合成器浪潮', en:'SYNTHWAVE', qs:['synthwave','retrowave','80s synth','synthpop'], sl:'#2B1846', dc:'#FF4FA3', lb:'#2B1846', art:'sunset'},
   {id:'chiptune', zh:'8-bit', en:'CHIPTUNE', qs:['chiptune','8-bit','8bit','video game music'], sl:'#7BC67E', dc:'#24211D', lb:'#E8483B', art:'pad'},
@@ -494,7 +493,6 @@ const ART = {
 };
 Object.assign(ART, {
   mic:['................','......####......','.....#oooo#.....','.....#o##o#.....','.....#oooo#.....','.....#o##o#.....','.....#oooo#.....','......####......','....#......#....','.....#....#.....','......####......','.......##.......','.......##.......','.....######.....','................','................'],
-  city:['................','............oo..','...........oooo.','............oo..','................','..##............','..##....###.....','..##.##.###.....','..##.##.###.##..','#.##.##.###.##.#','################','#o#o##o#o##o#o##','################','oooooooooooooooo','................','................'],
   search:['................','...######.......','..#......#......','.#..oooo..#.....','.#.o....o.#.....','.#.....o..#.....','.#....o...#.....','.#........#.....','..#...o..#......','...######.......','........###.....','.........###....','..........###...','...........###..','................','................'],
   palm:['................','....###..###....','..##...##...##..','.#.....##.....#.','.......##.......','........#.......','........#.......','.......##.......','.......#........','.......#........','......##........','......#.........','oooooooooooooooo','oo..oo..oo..oo..','oooooooooooooooo','................'],
   sunset:['................','................','......oooo......','....oooooooo....','...oooooooooo...','...oooooooooo...','................','...oooooooooo...','....oooooooo....','................','################','..#...#..#...#..','################','.#....#..#....#.','################','#.....#..#.....#'],
@@ -506,7 +504,7 @@ Object.assign(ART, {
   disco:['.......#........','.......#........','.....######.....','....#o#o#o#o....','...#o#o#o#o#o...','...o#o#o#o#o#...','...#o#o#o#o#o...','...o#o#o#o#o#...','....o#o#o#o#....','.....######.....','................','.o..........o...','................','...o......o.....','................','................'],
 });
 const ART_COLORS = {
-  mic:['#24211D','#C9CDD6'], city:['#F7A8C8','#FFD15C'],
+  mic:['#24211D','#C9CDD6'],
   search:['#24211D','#E8483B'], palm:['#2F6B3A','#3EC1D3'], sunset:['#FF4FA3','#FFB547'], pad:['#24211D','#E8483B'],
   lotus:['#F3B6C8','#7FB59A'], guitar:['#3a2a1d','#D9935A'], clap:['#24211D','#F7F2EA'], note:['#F2EEE6','#8FB8E8'], disco:['#C9CDD6','#FFE3F1'],
   dice:['#24211D','#E8483B'], moon:['#FFF6D9','#ffffff'], sax:['#F2C230','#F7F2EA'], wave:['#1d2b4f','#ffffff'],
@@ -543,6 +541,7 @@ const st = {
   history: [], idx: -1, cur: null,
   clipStart: 0, clipEnd: Infinity, fading: false, advancing: false, busy: false, errors: 0,
 };
+if(!byId(st.genre)){ st.genre = 'random'; store.set('genre','random'); }   // 存着已删掉的风格（如城市流行）时，退回随机
 const pools = {}; // genreId -> {items:[], pageCount, seenPages:Set}
 // 听过的歌记在本机（最多 4000 首），刷新、下次再来都会优先跳过
 const played = new Set(store.get('played', []));
